@@ -1,0 +1,1651 @@
+
+# 72. Capstone Implementation — Building a Python API Client: HTTP Requests, API Responses, JSON, Timeouts, Error Handling and External Data Integration
+
+# 1. What Are We Building?
+
+We have our AI Quantitative Research Agent project.
+
+Now we want our Python application to retrieve real information from an external service.
+
+```text
+OUR PYTHON APPLICATION
+
+↓
+
+EXTERNAL API
+
+↓
+
+REAL DATA
+
+↓
+
+OUR PYTHON APPLICATION
+```
+
+We will use a public cryptocurrency API as an example.
+
+Our goal:
+
+```text
+PYTHON
+
+↓
+
+REQUEST BTC PRICE
+
+↓
+
+API
+
+↓
+
+RESPONSE
+
+↓
+
+PYTHON
+
+↓
+
+BTC PRICE
+```
+
+---
+
+# 2. What Is an HTTP Request?
+
+Imagine you want to know the current Bitcoin price.
+
+Your application needs to ask another computer for that information.
+
+```text
+YOUR COMPUTER
+
+↓
+
+REQUEST
+
+↓
+
+ANOTHER COMPUTER
+```
+
+This communication often happens using HTTP.
+
+HTTP is a protocol used for communication between systems.
+
+Imagine:
+
+```text
+YOUR APPLICATION
+
+↓
+
+HTTP REQUEST
+
+↓
+
+SERVER
+
+↓
+
+HTTP RESPONSE
+
+↓
+
+YOUR APPLICATION
+```
+
+HTTP provides a standardized way for applications to communicate.
+
+---
+
+# 3. What Is a Server?
+
+Imagine two computers.
+
+```text
+COMPUTER A
+
+YOUR APPLICATION
+```
+
+```text
+COMPUTER B
+
+EXTERNAL SERVICE
+```
+
+Computer A wants information from Computer B.
+
+Computer A sends a request.
+
+Computer B processes the request and sends a response.
+
+In this example, the external service is a server that provides cryptocurrency information.
+
+---
+
+# 4. What Is an API Request?
+
+Imagine our application asks:
+
+"Give me the Bitcoin price."
+
+Conceptually:
+
+```text
+OUR APPLICATION
+
+↓
+
+REQUEST
+
+"GET BTC PRICE"
+
+↓
+
+API SERVER
+```
+
+The server processes the request.
+
+```text
+API SERVER
+
+↓
+
+RESPONSE
+
+BTC PRICE
+```
+
+An API request is a request sent to an API to access or perform something.
+
+---
+
+# 5. What Is a URL?
+
+A URL identifies a resource or location that a client can access.
+
+Imagine:
+
+```text
+https://api.example.com/data
+```
+
+This is an example URL.
+
+It tells the application where the request is directed.
+
+A URL may contain:
+
+- Protocol.
+- Domain.
+- Path.
+- Query parameters.
+
+---
+
+# 6. Understand This URL
+
+Example:
+
+```text
+https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT
+```
+
+Let's separate it.
+
+## PART 1
+
+```text
+https://
+```
+
+This is the scheme.
+
+It indicates that the connection uses HTTPS.
+
+HTTPS provides HTTP communication protected by TLS.
+
+## PART 2
+
+```text
+api.binance.com
+```
+
+This is the domain.
+
+It identifies the server we are contacting.
+
+## PART 3
+
+```text
+/api/v3/ticker/price
+```
+
+This is the endpoint path.
+
+It identifies the API resource or operation.
+
+## PART 4
+
+```text
+?symbol=BTCUSDT
+```
+
+This is a query parameter.
+
+It tells the API which symbol we want.
+
+---
+
+# 7. What Is an Endpoint?
+
+An endpoint is a specific API address used to access a resource or perform an operation.
+
+Imagine:
+
+```text
+API
+
+├── PRICE ENDPOINT
+├── HISTORICAL DATA ENDPOINT
+├── VOLUME ENDPOINT
+└── OTHER ENDPOINTS
+```
+
+Each endpoint may provide a different capability.
+
+Our example endpoint:
+
+```text
+/api/v3/ticker/price
+```
+
+It retrieves ticker price information for a symbol.
+
+---
+
+# 8. What Is a Query Parameter?
+
+Imagine an endpoint provides information about many cryptocurrency symbols.
+
+We want only:
+
+```text
+BTCUSDT
+```
+
+We can pass a query parameter.
+
+Example:
+
+```text
+?symbol=BTCUSDT
+```
+
+Conceptually:
+
+```text
+ENDPOINT
+
+↓
+
+QUERY PARAMETER
+
+↓
+
+REQUEST SPECIFIC DATA
+```
+
+Query parameters help specify what information the API should return.
+
+---
+
+# 9. What Is GET?
+
+HTTP has different methods.
+
+Some common methods:
+
+```text
+HTTP METHODS
+
+├── GET
+├── POST
+├── PUT
+├── PATCH
+└── DELETE
+```
+
+For our example:
+
+GET means we are requesting information.
+
+Imagine:
+
+```text
+GET
+
+↓
+
+RETRIEVE INFORMATION
+```
+
+We will use GET to retrieve Bitcoin's price.
+
+---
+
+# 10. What Is a Response?
+
+We send:
+
+```text
+REQUEST
+
+↓
+
+API
+```
+
+The API returns:
+
+```text
+RESPONSE
+
+↓
+
+OUR APPLICATION
+```
+
+A response may contain:
+
+- Status code.
+- Headers.
+- Body.
+
+Conceptually:
+
+```text
+HTTP RESPONSE
+
+├── STATUS
+├── HEADERS
+└── BODY
+```
+
+---
+
+# 11. What Is JSON?
+
+Many APIs return data in JSON format.
+
+JSON stands for:
+
+JavaScript Object Notation.
+
+It is a common format used to exchange structured data between systems.
+
+Example:
+
+```json
+{
+  "symbol": "BTCUSDT",
+  "price": "100000"
+}
+```
+
+This is JSON data.
+
+It contains:
+
+- A key called symbol.
+- A value called BTCUSDT.
+- A key called price.
+- A value called 100000.
+
+---
+
+# 12. Why JSON?
+
+Imagine an API returns:
+
+```text
+BTC price is 100000.
+```
+
+This is plain text.
+
+But structured information makes it easier for software to work with the data.
+
+JSON:
+
+```json
+{
+  "symbol": "BTCUSDT",
+  "price": "100000"
+}
+```
+
+Our Python application can retrieve individual values.
+
+For example:
+
+```text
+symbol
+
+↓
+
+BTCUSDT
+```
+
+```text
+price
+
+↓
+
+100000
+```
+
+---
+
+# 13. Python and JSON
+
+Python can convert JSON data into Python objects.
+
+Imagine the API returns:
+
+```json
+{
+  "symbol": "BTCUSDT",
+  "price": "100000"
+}
+```
+
+Python can represent this as a dictionary.
+
+```python
+data = {
+    "symbol": "BTCUSDT",
+    "price": "100000"
+}
+```
+
+We can access:
+
+```python
+data["symbol"]
+```
+
+Output:
+
+```text
+BTCUSDT
+```
+
+And:
+
+```python
+data["price"]
+```
+
+Output:
+
+```text
+100000
+```
+
+---
+
+# 14. What Is an HTTP Library?
+
+Python does not require you to manually build every HTTP communication operation.
+
+Libraries provide reusable functionality.
+
+One commonly used Python library for HTTP requests is:
+
+```text
+requests
+```
+
+It allows Python code to communicate with HTTP APIs.
+
+Conceptually:
+
+```text
+PYTHON
+
+↓
+
+REQUESTS LIBRARY
+
+↓
+
+HTTP REQUEST
+
+↓
+
+API
+```
+
+---
+
+# 15. Install requests
+
+Inside your activated virtual environment:
+
+```bash
+pip install requests
+```
+
+This installs the requests package into the environment, assuming the environment is active.
+
+---
+
+# 16. Our First API Request
+
+Create a Python file:
+
+```text
+test_api.py
+```
+
+Code:
+
+```python
+import requests
+
+url = "https://api.binance.com/api/v3/ticker/price"
+
+response = requests.get(
+    url,
+    params={"symbol": "BTCUSDT"}
+)
+
+print(response.text)
+```
+
+This is our first API request.
+
+Let's understand each part.
+
+---
+
+# 17. Step 1 — Import requests
+
+```python
+import requests
+```
+
+This imports the requests library.
+
+We can now use its functionality.
+
+---
+
+# 18. Step 2 — Define the URL
+
+```python
+url = "https://api.binance.com/api/v3/ticker/price"
+```
+
+We are storing the endpoint address inside a Python variable.
+
+```text
+url
+
+↓
+
+ENDPOINT ADDRESS
+```
+
+---
+
+# 19. Step 3 — Send the Request
+
+```python
+response = requests.get(
+    url,
+    params={"symbol": "BTCUSDT"}
+)
+```
+
+Let's understand this.
+
+```python
+requests.get()
+```
+
+This tells the requests library to send a GET request.
+
+```python
+url
+```
+
+This tells it where to send the request.
+
+```python
+params={"symbol": "BTCUSDT"}
+```
+
+This specifies the query parameter.
+
+The library constructs the request using the URL and parameters.
+
+---
+
+# 20. Step 4 — Store the Response
+
+```python
+response = requests.get(...)
+```
+
+The result of the request is stored in:
+
+```python
+response
+```
+
+This object contains information about the HTTP response.
+
+We can inspect:
+
+```python
+response.status_code
+```
+
+```python
+response.text
+```
+
+```python
+response.headers
+```
+
+---
+
+# 21. Step 5 — Print the Response
+
+```python
+print(response.text)
+```
+
+The `.text` attribute gives us the response body as text.
+
+The response might look similar to:
+
+```json
+{
+  "symbol": "BTCUSDT",
+  "price": "100000"
+}
+```
+
+The exact price will vary because market prices change.
+
+---
+
+# 22. What Is a Status Code?
+
+When a server responds, it usually provides an HTTP status code.
+
+This code helps indicate what happened.
+
+Common examples:
+
+| Status Code | Meaning |
+|---|---|
+| 200 | Request successful |
+| 201 | Resource created |
+| 400 | Bad request |
+| 401 | Unauthorized |
+| 403 | Forbidden |
+| 404 | Resource not found |
+| 429 | Too many requests |
+| 500 | Internal server error |
+| 502 | Bad gateway |
+| 503 | Service unavailable |
+
+These are common HTTP status codes.
+
+---
+
+# 23. Check the Status Code
+
+Our code:
+
+```python
+print(response.status_code)
+```
+
+If the request succeeds, we might see:
+
+```text
+200
+```
+
+This commonly indicates that the request was successful.
+
+But we should not assume every request succeeds.
+
+---
+
+# 24. What Is an Error?
+
+Imagine:
+
+```text
+PYTHON
+
+↓
+
+API REQUEST
+
+↓
+
+SERVER FAILURE
+```
+
+Or:
+
+```text
+PYTHON
+
+↓
+
+API REQUEST
+
+↓
+
+NETWORK FAILURE
+```
+
+Or:
+
+```text
+PYTHON
+
+↓
+
+API REQUEST
+
+↓
+
+INVALID REQUEST
+```
+
+An API request can fail.
+
+A production application needs error handling.
+
+---
+
+# 25. What Is a Timeout?
+
+Imagine your application sends a request.
+
+But the external server takes 10 minutes to respond.
+
+Should your application wait forever?
+
+No.
+
+A timeout limits how long the application waits for certain operations.
+
+Conceptually:
+
+```text
+REQUEST
+
+↓
+
+WAIT
+
+↓
+
+TIMEOUT LIMIT
+
+↓
+
+STOP WAITING
+```
+
+Timeouts help prevent applications from waiting indefinitely for a response.
+
+---
+
+# 26. Add a Timeout
+
+```python
+import requests
+
+url = "https://api.binance.com/api/v3/ticker/price"
+
+response = requests.get(
+    url,
+    params={"symbol": "BTCUSDT"},
+    timeout=10
+)
+
+print(response.text)
+```
+
+Here:
+
+```python
+timeout=10
+```
+
+Specifies a timeout value of 10 seconds for the request.
+
+The requests library supports timeout configuration.
+
+Timeout behavior has details involving connection and read timeouts, so this is not necessarily a single total execution deadline in every circumstance.
+
+---
+
+# 27. What Is Exception Handling?
+
+Imagine our request fails.
+
+Python may raise an exception.
+
+An exception is an event that interrupts normal program execution unless it is handled.
+
+Imagine:
+
+```text
+API REQUEST
+
+↓
+
+ERROR
+
+↓
+
+PROGRAM
+```
+
+Without handling the error, the program may terminate unexpectedly.
+
+We can use:
+
+```python
+try:
+
+    # Code that may fail
+
+except:
+
+    # Handle failure
+```
+
+This is exception handling.
+
+---
+
+# 28. Basic API Error Handling
+
+```python
+import requests
+
+url = "https://api.binance.com/api/v3/ticker/price"
+
+try:
+
+    response = requests.get(
+        url,
+        params={"symbol": "BTCUSDT"},
+        timeout=10
+    )
+
+    print(response.text)
+
+except requests.exceptions.RequestException as error:
+
+    print("Request failed:", error)
+```
+
+Let's understand it.
+
+## TRY
+
+```python
+try:
+```
+
+Python attempts to execute the code inside this block.
+
+## REQUEST
+
+```python
+response = requests.get(...)
+```
+
+The request may succeed or fail.
+
+## EXCEPT
+
+```python
+except requests.exceptions.RequestException:
+```
+
+If an applicable requests-related exception occurs, this block can handle it.
+
+---
+
+# 29. What Is RequestException?
+
+The requests library provides exception classes.
+
+One of the broader exception categories is:
+
+```python
+requests.exceptions.RequestException
+```
+
+It can be used to handle various request-related exceptions.
+
+Examples of request-related failures include:
+
+- Connection problems.
+- Request errors.
+- Certain timeout errors.
+
+---
+
+# 30. Check for HTTP Errors
+
+A response may arrive successfully from the network but contain an unsuccessful HTTP status code.
+
+For example:
+
+```text
+404
+
+↓
+
+RESOURCE NOT FOUND
+```
+
+Receiving a response does not automatically mean the HTTP operation succeeded.
+
+We can use:
+
+```python
+response.raise_for_status()
+```
+
+This raises an HTTPError for unsuccessful HTTP status codes covered by the method.
+
+---
+
+# 31. Improved API Request
+
+```python
+import requests
+
+url = "https://api.binance.com/api/v3/ticker/price"
+
+try:
+
+    response = requests.get(
+        url,
+        params={"symbol": "BTCUSDT"},
+        timeout=10
+    )
+
+    response.raise_for_status()
+
+    print(response.text)
+
+except requests.exceptions.RequestException as error:
+
+    print("Request failed:", error)
+```
+
+Now:
+
+```text
+REQUEST
+
+↓
+
+RESPONSE
+
+↓
+
+HTTP STATUS CHECK
+
+↓
+
+SUCCESS OR ERROR
+```
+
+---
+
+# 32. What Is response.json()?
+
+Our previous code used:
+
+```python
+response.text
+```
+
+This gives us the response body as text.
+
+But if the API returns JSON, we can use:
+
+```python
+response.json()
+```
+
+This attempts to decode the JSON response into Python objects.
+
+For example:
+
+JSON:
+
+```json
+{
+  "symbol": "BTCUSDT",
+  "price": "100000"
+}
+```
+
+Python representation:
+
+```python
+{
+    "symbol": "BTCUSDT",
+    "price": "100000"
+}
+```
+
+The JSON object becomes a Python dictionary in this example.
+
+---
+
+# 33. Access the Price
+
+Imagine:
+
+```python
+data = response.json()
+```
+
+Now:
+
+```python
+data["symbol"]
+```
+
+Returns the symbol.
+
+```python
+data["price"]
+```
+
+Returns the price value.
+
+---
+
+# 34. Our Complete First API Script
+
+```python
+import requests
+
+url = "https://api.binance.com/api/v3/ticker/price"
+
+try:
+
+    response = requests.get(
+        url,
+        params={"symbol": "BTCUSDT"},
+        timeout=10
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    symbol = data["symbol"]
+
+    price = data["price"]
+
+    print("Symbol:", symbol)
+
+    print("Price:", price)
+
+except requests.exceptions.RequestException as error:
+
+    print("Request failed:", error)
+
+except ValueError as error:
+
+    print("Invalid JSON response:", error)
+
+except KeyError as error:
+
+    print("Missing expected field:", error)
+```
+
+This script:
+
+1. Imports the requests library.
+2. Defines the API endpoint.
+3. Sends a GET request.
+4. Sets a timeout.
+5. Checks the HTTP status.
+6. Converts JSON into Python data.
+7. Extracts the symbol.
+8. Extracts the price.
+9. Handles request-related errors.
+10. Handles JSON decoding errors.
+11. Handles missing fields.
+
+---
+
+# 35. Run the Script
+
+In your terminal:
+
+```bash
+python test_api.py
+```
+
+The result may look similar to:
+
+```text
+Symbol: BTCUSDT
+
+Price: 100000.00
+```
+
+The price is illustrative.
+
+The actual output depends on the live response.
+
+---
+
+# 36. What Did We Just Build?
+
+We created:
+
+```text
+PYTHON APPLICATION
+
+↓
+
+HTTP REQUEST
+
+↓
+
+EXTERNAL API
+
+↓
+
+HTTP RESPONSE
+
+↓
+
+JSON
+
+↓
+
+PYTHON DICTIONARY
+
+↓
+
+EXTRACT DATA
+```
+
+We have successfully connected Python to an external API conceptually and implemented a request-handling script.
+
+---
+
+# 37. What Is the Difference Between API and API Client?
+
+API:
+
+The interface provided by the external service.
+
+API CLIENT:
+
+Our code that communicates with that interface.
+
+```text
+EXTERNAL API
+
+↓
+
+PROVIDES INTERFACE
+```
+
+```text
+OUR API CLIENT
+
+↓
+
+COMMUNICATES WITH INTERFACE
+```
+
+These are different things.
+
+---
+
+# 38. Why Should We Create a Reusable API Client?
+
+Imagine we have 20 Python files.
+
+Every file contains:
+
+```python
+requests.get(...)
+```
+
+This creates duplicated code.
+
+Instead:
+
+```text
+APPLICATION
+
+↓
+
+REUSABLE API CLIENT
+
+↓
+
+EXTERNAL API
+```
+
+We can centralize:
+
+- Request logic.
+- Timeout settings.
+- Error handling.
+- Headers.
+- Connection configuration.
+
+This makes the application easier to maintain.
+
+---
+
+# 39. Create a Reusable API Client
+
+Create a file:
+
+```text
+app/data/clients/api_client.py
+```
+
+Example:
+
+```python
+import requests
+
+
+class APIClient:
+
+    def __init__(self, base_url):
+
+        self.base_url = base_url
+
+        self.session = requests.Session()
+
+
+    def get(self, endpoint, params=None, timeout=10):
+
+        url = f"{self.base_url}{endpoint}"
+
+        response = self.session.get(
+
+            url,
+
+            params=params,
+
+            timeout=timeout
+
+        )
+
+        response.raise_for_status()
+
+        return response.json()
+```
+
+This is a simple reusable client.
+
+---
+
+# 40. Understand the APIClient Class
+
+```python
+class APIClient:
+```
+
+We are creating a Python class.
+
+A class is a structure used to define objects and their behavior.
+
+Our class represents an API client.
+
+---
+
+# 41. Understand __init__
+
+```python
+def __init__(self, base_url):
+```
+
+This is an initialization method.
+
+It runs when we create an instance of the class.
+
+Imagine:
+
+```python
+client = APIClient("https://api.example.com")
+```
+
+The base URL is passed into the initialization process.
+
+---
+
+# 42. Understand self.base_url
+
+```python
+self.base_url = base_url
+```
+
+We store the base URL inside the object.
+
+Imagine:
+
+```python
+client.base_url
+```
+
+This represents the URL stored in that client instance.
+
+---
+
+# 43. What Is requests.Session()?
+
+```python
+self.session = requests.Session()
+```
+
+A Session object allows requests to share certain settings and can reuse connections.
+
+It may also preserve session-related information such as cookies.
+
+For an API client, a session can help organize communication with the external service.
+
+---
+
+# 44. Understand the get Method
+
+```python
+def get(self, endpoint, params=None, timeout=10):
+```
+
+This method allows us to send GET requests.
+
+Parameters:
+
+```text
+endpoint
+
+↓
+
+PATH
+```
+
+```text
+params
+
+↓
+
+QUERY PARAMETERS
+```
+
+```text
+timeout
+
+↓
+
+REQUEST TIMEOUT CONFIGURATION
+```
+
+---
+
+# 45. Construct the URL
+
+```python
+url = f"{self.base_url}{endpoint}"
+```
+
+Imagine:
+
+```text
+BASE URL
+
+https://api.example.com
+```
+
+Endpoint:
+
+```text
+/data
+```
+
+The resulting URL:
+
+```text
+https://api.example.com/data
+```
+
+This combines the base URL with the endpoint.
+
+---
+
+# 46. Send the Request
+
+```python
+response = self.session.get(
+    url,
+    params=params,
+    timeout=timeout
+)
+```
+
+This sends the GET request.
+
+---
+
+# 47. Check the Response
+
+```python
+response.raise_for_status()
+```
+
+This checks whether the HTTP response indicates an unsuccessful status according to the method's behavior.
+
+---
+
+# 48. Convert JSON
+
+```python
+return response.json()
+```
+
+We return the decoded JSON data to whoever called the client.
+
+---
+
+# 49. Use the API Client
+
+Create another file:
+
+```text
+test_api.py
+```
+
+Example:
+
+```python
+from app.data.clients.api_client import APIClient
+
+
+client = APIClient(
+
+    "https://api.binance.com"
+
+)
+
+data = client.get(
+
+    "/api/v3/ticker/price",
+
+    params={"symbol": "BTCUSDT"}
+
+)
+
+print(data)
+```
+
+We are using our reusable client.
+
+---
+
+# 50. What Is the Benefit?
+
+Instead of manually writing:
+
+```python
+requests.get(...)
+```
+
+Everywhere:
+
+```text
+APPLICATION
+
+↓
+
+API CLIENT
+
+↓
+
+REQUEST
+```
+
+This centralizes API communication.
+
+Later, we can improve the client with:
+
+- Retries.
+- Logging.
+- Authentication.
+- Rate-limit handling.
+- Better error handling.
+- Connection configuration.
+
+---
+
+# 51. How This Fits Our AI Agent
+
+Our application:
+
+```text
+AI AGENT
+
+↓
+
+TOOL
+
+↓
+
+API CLIENT
+
+↓
+
+EXTERNAL API
+
+↓
+
+DATA
+
+↓
+
+TOOL
+
+↓
+
+AGENT
+```
+
+The agent will not necessarily directly communicate with the API.
+
+Instead, the agent may call a tool.
+
+The tool uses our API client.
+
+This separates responsibilities.
+
+---
+
+# 52. Final Understanding
+
+Today we learned:
+
+```text
+HTTP
+
+↓
+
+REQUEST
+
+↓
+
+API
+
+↓
+
+RESPONSE
+
+↓
+
+JSON
+
+↓
+
+PYTHON
+
+↓
+
+DATA
+```
+
+We also learned:
+
+- HTTP requests.
+- GET.
+- URLs.
+- Endpoints.
+- Query parameters.
+- HTTP responses.
+- JSON.
+- Status codes.
+- Timeouts.
+- Exception handling.
+- Reusable API clients.
+
+NEXT TOPIC:
+
+73. Capstone Implementation — Building the Market Data Service: Reusable Data Retrieval, BTC/ETH Market Data, Historical Candles, Data Schemas, Validation and Clean Data Architecture.
