@@ -1,0 +1,309 @@
+# 01. Computer Vision
+
+Computer Vision is a field of AI that allows computers to understand and analyze images and videos.
+
+Instead of a computer seeing an image as a human does, it processes numerical information from pixels and learns patterns that help it recognize, detect, classify, or analyze visual information.
+
+---
+
+## 1. What Is Computer Vision?
+
+Computer Vision enables AI systems to understand visual information such as:
+
+- Images
+- Videos
+- Objects
+- Faces
+- Text inside images
+- Movement
+- Scenes
+
+### Why Do We Need Computer Vision?
+
+Humans can naturally recognize objects, understand scenes, and notice visual changes.
+
+Computers cannot naturally understand what an image represents.
+
+Computer Vision helps computers learn how to interpret visual data and perform tasks automatically.
+
+### Where Is Computer Vision Used?
+
+- Autonomous vehicles
+- Medical image analysis
+- Security and surveillance
+- Manufacturing quality inspection
+- Robotics
+- Agriculture
+- Retail
+- Document processing
+- Image search
+- Video analysis
+
+---
+
+## 2. Image Classification
+
+Image Classification is an AI task where a model analyzes an image and predicts which category the image belongs to.
+
+### Example
+
+Input:
+
+An image of a dog.
+
+Prediction:
+
+DOG
+
+### Why Do We Need It?
+
+When we have thousands or millions of images, manually identifying every image is inefficient.
+
+An AI model can automatically categorize images.
+
+### Where Is It Used?
+
+- Identifying animals
+- Medical image classification
+- Product categorization
+- Plant disease identification
+- Image content filtering
+
+---
+
+## 3. Object Detection
+
+Object Detection is an AI task where a model identifies objects inside an image and determines where those objects are located.
+
+Unlike Image Classification, Object Detection can identify multiple objects in the same image.
+
+### Example
+
+Input:
+
+An image containing a car, a person, and a bicycle.
+
+Prediction:
+
+- Car — detected
+- Person — detected
+- Bicycle — detected
+
+The model also identifies the approximate location of each object using bounding boxes.
+
+### Why Do We Need It?
+
+Knowing what an image contains is sometimes insufficient.
+
+An AI system may also need to know exactly where objects are located.
+
+### Where Is It Used?
+
+- Autonomous vehicles
+- Security systems
+- Robotics
+- Traffic monitoring
+- Manufacturing inspection
+
+---
+
+## 4. Image Segmentation
+
+Image Segmentation is an AI task where a model identifies which pixels belong to particular objects or regions in an image.
+
+Instead of identifying an object using only a rectangular bounding box, segmentation can identify the object's actual shape.
+
+### Example
+
+In an image containing a person, a segmentation model can identify the individual pixels belonging to the person.
+
+### Why Do We Need It?
+
+Sometimes the exact shape and boundaries of an object are important.
+
+A bounding box may include background areas, while segmentation can identify the object more precisely.
+
+### Where Is It Used?
+
+- Medical imaging
+- Autonomous driving
+- Background removal
+- Satellite image analysis
+- Robotics
+
+---
+
+## 5. Convolutional Neural Networks (CNNs)
+
+Convolutional Neural Networks (CNNs) are neural network architectures designed to learn useful patterns from image data.
+
+They are particularly useful for processing visual information.
+
+### Why Do We Need CNNs?
+
+Images contain visual patterns such as:
+
+- Edges
+- Shapes
+- Textures
+- Objects
+
+CNNs learn visual patterns from images and use those patterns to perform tasks such as classification and detection.
+
+### Where Are CNNs Used?
+
+- Image classification
+- Object detection
+- Image segmentation
+- Medical image analysis
+
+CNNs remain important for understanding Computer Vision, although modern Computer Vision also uses Transformer-based architectures and other approaches.
+
+---
+
+## 6. Vision Transformers (ViT)
+
+Vision Transformers (ViT) are neural network architectures that use Transformer-based techniques to process images.
+
+They divide images into smaller patches and learn relationships between those patches.
+
+### Why Do We Need Vision Transformers?
+
+Transformers provide another powerful approach for learning visual patterns.
+
+They have become an important part of modern Computer Vision research and applications.
+
+### Where Are They Used?
+
+- Image classification
+- Visual representation learning
+- Image analysis
+- Vision-based AI systems
+
+---
+
+## 7. Transfer Learning for Computer Vision
+
+Transfer Learning allows us to use a model that has already learned useful patterns from a large dataset and adapt it to a new task.
+
+Instead of training a model entirely from scratch, we can reuse existing knowledge.
+
+### Example
+
+A pretrained model has already learned visual patterns such as edges, shapes, textures, and objects.
+
+We can adapt that model to recognize different types of plants.
+
+### Why Do We Need It?
+
+Training large Computer Vision models from scratch can require:
+
+- Large datasets
+- Significant computing resources
+- More training time
+
+Transfer Learning can reduce the amount of training required.
+
+### Where Is It Used?
+
+- Medical image classification
+- Industrial inspection
+- Plant classification
+- Custom image recognition systems
+
+---
+
+## 8. Image Data Augmentation
+
+Image Data Augmentation creates modified versions of existing training images.
+
+These modifications may include:
+
+- Rotation
+- Cropping
+- Flipping
+- Resizing
+- Brightness changes
+
+### Why Do We Need It?
+
+A model may memorize the training images instead of learning patterns that work on new images.
+
+Augmentation introduces variations into training data and can help the model learn more robust patterns.
+
+### Where Is It Used?
+
+- Image classification
+- Object detection
+- Image segmentation
+
+---
+
+## 9. Object Detection Models
+
+Modern Object Detection models are designed to identify objects and their locations efficiently.
+
+Important model families and approaches include:
+
+- YOLO
+- RT-DETR
+- Faster R-CNN
+
+### Why Do We Need Different Models?
+
+Different models have different trade-offs involving:
+
+- Speed
+- Accuracy
+- Computational requirements
+- Deployment requirements
+
+### Where Are They Used?
+
+- Real-time object detection
+- Robotics
+- Industrial inspection
+- Autonomous systems
+
+---
+
+## 10. Modern Computer Vision Projects
+
+### Project 1 — Image Classification
+
+Build an AI model that classifies images into different categories.
+
+### Project 2 — Object Detection
+
+Build a model that detects multiple objects in images.
+
+### Project 3 — Image Segmentation
+
+Build a model that identifies individual object regions at pixel level.
+
+### Project 4 — Transfer Learning
+
+Use a pretrained Computer Vision model and adapt it to a custom dataset.
+
+### Project 5 — Real-Time Object Detection
+
+Use a camera or video stream to detect objects continuously.
+
+### Project 6 — End-to-End Computer Vision Application
+
+Build a complete application containing:
+
+- Image or video input
+- Model inference
+- Prediction results
+- Visual output
+- Application interface
+- Deployment
+
+---
+
+## Learning Goal
+
+Understand how modern Computer Vision models work, why different architectures are used, how to train or adapt them, how to evaluate their performance, and how to build practical Computer Vision applications.
+
+The goal is not merely to memorize architectures, but to understand the problem each technique solves and how to use it in real AI engineering projects.
