@@ -1,24 +1,18 @@
-﻿# AI and ML
+﻿<!-- AI-ML-ROADMAP -->
 
-A structured learning repository for Artificial Intelligence
-and Machine Learning.
+# AI and ML Engineer Roadmap
 
-## Learning Roadmap
+Study in order: data and classical ML, evaluation, deep learning with PyTorch, one specialization, LLM engineering, production engineering, then projects.
 
-1. Machine Learning
-2. Data Preparation and Evaluation
-3. Deep Learning
-4. Specialized AI
-5. Applied AI and LLM Engineering
-6. AI Engineering and Deployment
-7. Data Structures and Algorithms
-8. Projects
+## Topic ownership
 
-## Goals
+- `01. Machine Learning`: classical algorithms and learning paradigms.
+- `02. Data Preparation and Evaluation`: data quality, splits, leakage, metrics, validation, diagnostics, and online experimentation.
+- `03. Deep Learning`: ANN, CNN, RNN, LSTM, GRU, attention, Transformers, generative-model theory, and PyTorch.
+- `04. Specialized AI`: applying those foundations to vision, NLP, audio, forecasting, recommendation, and multimodal problems.
+- `05. Applied AI and LLM Engineering`: language-model foundations (including the Bengio neural probabilistic language model), LLM applications, RAG, fine-tuning, evaluation, guardrails, agents, inference, and Hugging Face workflows.
+- `06. AI Engineering and Deployment`: APIs, serving, Docker, cloud, MLOps, feature and training pipelines, monitoring, security, and CI/CD.
+- `07. Data Structures and Algorithms`: programming interviews and practical problem solving.
+- `08. Projects`: complete, testable, deployable systems.
 
-- Understand machine learning algorithms.
-- Learn neural network architectures.
-- Study modern deep learning.
-- Learn LLM engineering and AI agents.
-- Build practical AI applications.
-- Develop end-to-end AI engineering skills.
+One subject has one primary home. Application modules link to foundations; they do not reteach them.
