@@ -1649,3 +1649,103 @@ We will learn:
 4. What leaf tensors are.
 5. How backward propagation travels through the graph.
 6. How the chain rule is applied automatically.
+
+
+# PyTorch – Computational Graphs
+## Lesson 1: What is a Computational Graph?
+
+### 1. First, remember our previous example
+
+```python
+import torch
+
+x = torch.tensor(2.0)
+w = torch.tensor(3.0, requires_grad=True)
+
+prediction = x * w
+
+print(prediction)
+```
+
+Calculation:
+
+- x = 2
+- w = 3
+- prediction = x × w
+- prediction = 2 × 3
+- prediction = 6
+
+The answer is 6.
+
+### 2. What does PyTorch do behind the scenes?
+
+When we write:
+
+```python
+prediction = x * w
+```
+
+PyTorch performs the multiplication.
+
+But because `w` has:
+
+```python
+requires_grad=True
+```
+
+PyTorch also remembers the operation.
+
+It remembers:
+
+- There was a value called `x`.
+- There was a value called `w`.
+- We multiplied `x` and `w`.
+- The result was stored in `prediction`.
+
+**Why does PyTorch remember this?**
+
+Because later, when we call:
+
+```python
+prediction.backward()
+```
+
+PyTorch needs to know how the result was calculated so it can calculate gradients.
+
+### 3. What is a Computational Graph?
+
+A computational graph is simply a record of the mathematical operations used to calculate a result.
+
+Imagine our calculation:
+
+```python
+prediction = x * w
+```
+
+The graph looks like this:
+
+```text
+     x = 2       w = 3
+         \       /
+          \     /
+        Multiply (*)
+              |
+              |
+       prediction = 6
+```
+
+Understand these three things:
+
+1. `x` and `w` are the input values.
+2. `Multiply (*)` is the operation.
+3. `prediction` is the result.
+
+This is a very simple computational graph.
+
+### 4. Important point
+
+A computational graph is NOT the same thing as a normal plotted graph.
+
+It is a record of how mathematical calculations are connected.
+
+PyTorch uses this record to calculate gradients automatically during backpropagation.
