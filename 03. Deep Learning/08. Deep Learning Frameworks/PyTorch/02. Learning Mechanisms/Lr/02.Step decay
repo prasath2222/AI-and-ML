@@ -1,0 +1,296 @@
+# Learning Rate Scheduling — Step Decay
+
+## 1. What is Step Decay?
+
+Step Decay is a learning-rate scheduling method.
+
+We begin training with a learning rate (LR), then reduce it after a fixed number of epochs.
+
+We decide:
+1. The starting learning rate.
+2. How many epochs to wait before reducing it.
+3. How much to reduce it by.
+
+The LR changes at specific intervals, like steps on a staircase.
+
+## 2. The Three Values We Choose
+
+Example:
+
+- Starting LR: `0.1`
+- Step size: `5` epochs
+- Decay factor: `0.1`
+
+Meaning:
+
+- Start with LR `0.1`.
+- After every 5 epochs, reduce the LR.
+- Multiply the current LR by `0.1` each time.
+
+Multiplying by `0.1` is the same as dividing by `10`.
+
+## 3. Calculate the Learning Rate by Hand
+
+### Starting LR
+
+`LR = 0.1`
+
+### After the first 5 epochs
+
+`New LR = Current LR × Decay Factor`
+
+`New LR = 0.1 × 0.1`
+
+`New LR = 0.01`
+
+### After the next 5 epochs
+
+`New LR = 0.01 × 0.1`
+
+`New LR = 0.001`
+
+### After the next 5 epochs
+
+`New LR = 0.001 × 0.1`
+
+`New LR = 0.0001`
+
+## 4. Full Epoch Table
+
+| Epochs | Learning Rate | Why? |
+|---|---:|---|
+| 1–5 | 0.1 | Starting LR |
+| 6–10 | 0.01 | Reduced after epoch 5 |
+| 11–15 | 0.001 | Reduced after epoch 10 |
+| 16–20 | 0.0001 | Reduced after epoch 15 |
+
+The LR stays unchanged inside each interval.
+
+For example, epochs 6, 7, 8, 9, and 10 all use `0.01`.
+
+## 5. The Calculation Formula
+
+Let:
+
+- `initial_lr` = starting learning rate
+- `step_size` = number of epochs between reductions
+- `decay_factor` = multiplier used to reduce the LR
+- `epoch` = current epoch, starting from 1
+
+The number of reductions is:
+
+`number_of_reductions = (epoch - 1) // step_size`
+
+The learning rate is:
+
+`LR = initial_lr × decay_factor ** number_of_reductions`
+
+Here, `//` means integer division: keep only the whole-number result.
+
+### Example: Epoch 12
+
+Given:
+
+- `initial_lr = 0.1`
+- `step_size = 5`
+- `decay_factor = 0.1`
+- `epoch = 12`
+
+First calculate the number of reductions:
+
+`(12 - 1) // 5 = 11 // 5 = 2`
+
+So the LR has been reduced twice.
+
+`LR = 0.1 × 0.1 ** 2`
+
+`LR = 0.1 × 0.01`
+
+`LR = 0.001`
+
+Therefore, epoch 12 uses LR `0.001`.
+
+## 6. Scratch Python Code — No PyTorch
+
+This code calculates the LR manually.
+
+    initial_lr = 0.1
+    step_size = 5
+    decay_factor = 0.1
+
+    for epoch in range(1, 21):
+        number_of_reductions = (epoch - 1) // step_size
+        lr = initial_lr * (decay_factor ** number_of_reductions)
+
+        print(f"Epoch {epoch}: LR = {lr}")
+
+### What the code does
+
+1. Starts at epoch 1.
+2. Calculates how many LR reductions should have happened.
+3. Calculates the current LR.
+4. Prints the epoch and LR.
+5. Repeats until epoch 20.
+
+The `range(1, 21)` means epochs 1 through 20. Python stops before 21.
+
+## 7. Scratch Python Code — Updating the LR Directly
+
+This version reduces the LR after every 5 epochs.
+
+    lr = 0.1
+    step_size = 5
+    decay_factor = 0.1
+
+    for epoch in range(1, 21):
+        print(f"Epoch {epoch}: LR = {lr}")
+
+        if epoch % step_size == 0:
+            lr = lr * decay_factor
+
+### Important parts
+
+`epoch % step_size == 0`
+
+The `%` operator gives the remainder.
+
+For example:
+
+- `5 % 5 = 0`
+- `6 % 5 = 1`
+- `10 % 5 = 0`
+
+So the condition becomes true at epochs 5, 10, 15, and 20.
+
+The LR is reduced after printing those epochs. Therefore, the new LR is used by the next epoch.
+
+## 8. PyTorch StepLR
+
+PyTorch provides `StepLR` to apply Step Decay.
+
+    import torch
+    import torch.nn as nn
+    import torch.optim as optim
+
+    model = nn.Linear(1, 1)
+
+    optimizer = optim.SGD(
+        model.parameters(),
+        lr=0.1
+    )
+
+    scheduler = optim.lr_scheduler.StepLR(
+        optimizer,
+        step_size=5,
+        gamma=0.1
+    )
+
+### What each part means
+
+`optimizer`
+
+The optimizer updates the model's parameters.
+
+`lr=0.1`
+
+The starting learning rate is `0.1`.
+
+`StepLR`
+
+The learning-rate scheduler changes the optimizer's LR.
+
+`step_size=5`
+
+Reduce the LR every 5 scheduler steps. In this example, we call the scheduler once per epoch, so it means every 5 epochs.
+
+`gamma=0.1`
+
+Multiply the current LR by `0.1` at each reduction.
+
+## 9. Complete PyTorch Training Loop
+
+    import torch
+    import torch.nn as nn
+    import torch.optim as optim
+
+    model = nn.Linear(1, 1)
+
+    criterion = nn.MSELoss()
+
+    optimizer = optim.SGD(
+        model.parameters(),
+        lr=0.1
+    )
+
+    scheduler = optim.lr_scheduler.StepLR(
+        optimizer,
+        step_size=5,
+        gamma=0.1
+    )
+
+    # Example training data
+    x = torch.tensor([[1.0], [2.0], [3.0]])
+    y = torch.tensor([[2.0], [4.0], [6.0]])
+
+    for epoch in range(1, 21):
+        # 1. Clear old gradients
+        optimizer.zero_grad()
+
+        # 2. Make predictions
+        predictions = model(x)
+
+        # 3. Calculate the loss
+        loss = criterion(predictions, y)
+
+        # 4. Calculate gradients
+        loss.backward()
+
+        # 5. Update model parameters
+        optimizer.step()
+
+        # 6. Show the LR used for this epoch
+        current_lr = optimizer.param_groups[0]["lr"]
+        print(
+            f"Epoch {epoch}: "
+            f"Loss = {loss.item():.4f}, "
+            f"LR = {current_lr}"
+        )
+
+        # 7. Update the LR for the next epoch
+        scheduler.step()
+
+### Training loop order
+
+For each epoch:
+
+1. Clear old gradients.
+2. Make predictions.
+3. Calculate loss.
+4. Calculate gradients.
+5. Update model parameters using the optimizer.
+6. Print the LR used during this epoch.
+7. Call `scheduler.step()` to prepare the LR for the next epoch.
+
+In this example, `scheduler.step()` is called once per epoch. That is why `step_size=5` means every 5 epochs.
+
+## 10. What You Must Remember
+
+- Step Decay changes the LR at fixed intervals.
+- You choose the starting LR.
+- You choose the interval (`step_size`).
+- You choose the reduction multiplier (`decay_factor` in the scratch code, `gamma` in PyTorch).
+- The LR stays constant between reductions.
+- In PyTorch, `StepLR` is the scheduler used for this method.
+- If you call `scheduler.step()` once per epoch, the interval is measured in epochs.
+
+## 11. Quick Check
+
+Suppose:
+
+- Starting LR = `0.2`
+- Step size = `3`
+- Decay factor = `0.5`
+
+What LR will be used in epoch 7?
+
+Hint: The LR is reduced after epochs 3 and 6.
