@@ -1,6 +1,6 @@
 # Learning Rate Scheduling — Step Decay
 
-## 1. What is Step Decay? 
+## 1. What is Step Decay?.
 
 Step Decay is a learning-rate scheduling method.
 
