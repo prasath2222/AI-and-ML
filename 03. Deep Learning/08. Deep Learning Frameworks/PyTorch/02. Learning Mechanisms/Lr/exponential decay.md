@@ -1,255 +1,164 @@
-# Exponential Decay — Learning Rate Scheduling
+# Exponential Decay Learning Rate
 
-## 1. Rule
+## 1. What is Exponential Decay?
 
-Exponential Decay reduces the learning rate by multiplying it by `gamma` **every time we call `scheduler.step()`**.
+Exponential Decay is a learning-rate schedule that reduces the learning rate by the same **percentage** after every scheduler step.
 
-- `initial_lr`: starting learning rate
-- `gamma`: multiplier used to reduce the LR
-- `scheduler.step()`: tells the scheduler to apply its next LR change
+For example, if the learning rate is reduced by 10% each time:
 
-For our examples, we call `scheduler.step()` **once at the end of each epoch**. Therefore, the LR reduces once per epoch.
+- Start: `0.1`
+- After 1 step: `0.09`
+- After 2 steps: `0.081`
+- After 3 steps: `0.0729`
 
-## 2. Calculation by Hand
+The amount subtracted gets smaller, but the percentage reduction stays the same.
 
-Choose:
+## 2. The Formula
 
-- Starting LR = `0.1`
+`new_lr = current_lr × gamma`
+
+- `current_lr`: the learning rate before the scheduler step
+- `gamma`: the multiplier that controls the reduction
+- `new_lr`: the learning rate after the scheduler step
+
+If `gamma = 0.9`, the learning rate keeps 90% of its current value, meaning it decreases by 10%.
+
+## 3. Calculation Example
+
+Given:
+
+- Initial learning rate: `0.1`
 - `gamma = 0.9`
-- Scheduler called once per epoch
+- Call the scheduler once at the end of each epoch
 
-The rule is:
+| Epoch | Calculation | Learning Rate |
+|---|---|---:|
+| Start | — | 0.10000 |
+| 1 | `0.1 × 0.9` | 0.09000 |
+| 2 | `0.09 × 0.9` | 0.08100 |
+| 3 | `0.081 × 0.9` | 0.07290 |
+| 4 | `0.0729 × 0.9` | 0.06561 |
 
-`New LR = Current LR × gamma`
+**Remember:** Exponential Decay reduces the learning rate every time `scheduler.step()` is called.
 
-### Before training
+## 4. Scratch Python Example
 
-`LR = 0.1`
+~~~python
+lr = 0.1
+gamma = 0.9
 
-### End of epoch 1
-
-`New LR = 0.1 × 0.9`
-
-`New LR = 0.09`
-
-Epoch 2 uses `0.09`.
-
-### End of epoch 2
-
-`New LR = 0.09 × 0.9`
-
-`New LR = 0.081`
-
-Epoch 3 uses `0.081`.
-
-### End of epoch 3
-
-`New LR = 0.081 × 0.9`
-
-`New LR = 0.0729`
-
-Epoch 4 uses `0.0729`.
-
-## 3. LR Table
-
-| Epoch | LR used during epoch | LR after scheduler.step() |
-|---|---:|---:|
-| 1 | 0.1 | 0.09 |
-| 2 | 0.09 | 0.081 |
-| 3 | 0.081 | 0.0729 |
-| 4 | 0.0729 | 0.06561 |
-| 5 | 0.06561 | 0.059049 |
-
-The LR remains the same throughout one epoch. It changes at the end of the epoch, so the new LR is used in the next epoch.
-
-## 4. Formula
-
-`LR = initial_lr × gamma ** number_of_scheduler_steps`
-
-Example: Find the LR after 3 scheduler steps.
-
-`initial_lr = 0.1`
-`gamma = 0.9`
-`number_of_scheduler_steps = 3`
-
-`LR = 0.1 × 0.9 ** 3`
-
-`LR = 0.1 × 0.729`
-
-`LR = 0.0729`
-
-Because we call the scheduler once per epoch, 3 scheduler steps means 3 completed epochs.
-
-## 5. Scratch Python — Calculate the LR
-
-    initial_lr = 0.1
-    gamma = 0.9
-
-    lr = initial_lr
-
-    for epoch in range(1, 6):
-        print(f"Epoch {epoch}: LR used = {lr}")
-
-        # End of epoch: reduce LR for the next epoch
-        lr = lr * gamma
-
-### What happens
-
-- At the start, `lr` is `0.1`.
-- The loop prints the LR used in the current epoch.
-- `lr = lr * gamma` reduces it.
-- The next loop iteration uses the reduced LR.
+for epoch in range(4):
+    lr = lr * gamma
+    print(lr)
+~~~
 
 Output:
 
-    Epoch 1: LR used = 0.1
-    Epoch 2: LR used = 0.09
-    Epoch 3: LR used = 0.081
-    Epoch 4: LR used = 0.0729
-    Epoch 5: LR used = 0.06561
+~~~text
+0.09
+0.081
+0.0729
+0.06561
+~~~
 
-## 6. Scratch Python — Calculate Using the Formula
+## 5. PyTorch Example
 
-    initial_lr = 0.1
-    gamma = 0.9
+~~~python
+import torch
 
-    for epoch in range(1, 6):
-        number_of_scheduler_steps = epoch - 1
+model = torch.nn.Linear(2, 1)
 
-        lr = initial_lr * (
-            gamma ** number_of_scheduler_steps
-        )
+optimizer = torch.optim.SGD(
+    model.parameters(),
+    lr=0.1
+)
 
-        print(f"Epoch {epoch}: LR = {lr}")
+scheduler = torch.optim.lr_scheduler.ExponentialLR(
+    optimizer,
+    gamma=0.9
+)
 
-Here, `epoch - 1` is used because:
+for epoch in range(4):
+    # Train the model here.
+    # optimizer.step() updates the model's weights.
 
-- Epoch 1 begins before any scheduler step.
-- Epoch 2 begins after 1 scheduler step.
-- Epoch 3 begins after 2 scheduler steps.
-- Epoch 4 begins after 3 scheduler steps.
+    scheduler.step()  # Reduces the learning rate.
 
-## 7. PyTorch — Create ExponentialLR
+    print(optimizer.param_groups[0]["lr"])
+~~~
 
-    import torch
-    import torch.nn as nn
-    import torch.optim as optim
+In this example, `scheduler.step()` is called once at the end of each epoch, so the learning rate decreases once per epoch.
 
-    model = nn.Linear(1, 1)
+## 6. Difference: Exponential Decay vs Step Decay
 
-    optimizer = optim.SGD(
-        model.parameters(),
-        lr=0.1
-    )
+Both schedules reduce the learning rate. The main difference is **when** they reduce it.
 
-    scheduler = optim.lr_scheduler.ExponentialLR(
-        optimizer,
-        gamma=0.9
-    )
+| Exponential Decay | Step Decay |
+|---|---|
+| Reduces the learning rate at every scheduler step. | Reduces it only after a specified number of scheduler steps. |
+| Uses `gamma`. | Uses `gamma` and `step_size`. |
+| Example: `ExponentialLR(gamma=0.9)` | Example: `StepLR(step_size=3, gamma=0.9)` |
 
-### Meaning
+### Example: Both start at `0.1` and use `gamma=0.9`
 
-- `lr=0.1`: starting learning rate
-- `ExponentialLR`: PyTorch's exponential-decay scheduler
-- `gamma=0.9`: multiply the LR by `0.9` at each scheduler step
+Assume the scheduler is called once at the end of each epoch.
 
-## 8. PyTorch — Training Loop
+**Exponential Decay**
 
-    for epoch in range(1, 6):
+~~~python
+scheduler = torch.optim.lr_scheduler.ExponentialLR(
+    optimizer,
+    gamma=0.9
+)
+~~~
 
-        for mini_batch in train_loader:
-            optimizer.zero_grad()
+Learning rate:
 
-            predictions = model(mini_batch["x"])
-            loss = criterion(predictions, mini_batch["y"])
+| Epoch | Learning Rate |
+|---|---:|
+| Start | 0.10000 |
+| 1 | 0.09000 |
+| 2 | 0.08100 |
+| 3 | 0.07290 |
+| 4 | 0.06561 |
 
-            loss.backward()
-            optimizer.step()
+**Step Decay**
 
-        # Called once after all mini-batches in this epoch
-        scheduler.step()
+~~~python
+scheduler = torch.optim.lr_scheduler.StepLR(
+    optimizer,
+    step_size=3,
+    gamma=0.9
+)
+~~~
 
-### Order
+Learning rate:
 
-For every mini-batch:
+| Epoch | Learning Rate |
+|---|---:|
+| Start | 0.10000 |
+| 1 | 0.10000 |
+| 2 | 0.10000 |
+| 3 | 0.09000 |
+| 4 | 0.09000 |
+| 5 | 0.09000 |
+| 6 | 0.08100 |
 
-1. `optimizer.zero_grad()` clears old gradients.
-2. The model makes predictions.
-3. The loss is calculated.
-4. `loss.backward()` calculates gradients.
-5. `optimizer.step()` updates the model's weights.
+## 7. Important Difference to Remember
 
-After all mini-batches in the epoch:
+- **Exponential Decay:** `gamma` is applied at every scheduler step.
+- **Step Decay:** `gamma` is applied every `step_size` scheduler steps.
+- If `StepLR` uses `step_size=1` and the same `gamma`, its learning-rate sequence is the same as `ExponentialLR`, when both schedulers are stepped at the same time.
 
-6. `scheduler.step()` reduces the learning rate.
-7. The next epoch uses the reduced LR.
+## 8. Do Not Confuse These Two Steps
 
-## 9. Check the LR in PyTorch
+- `optimizer.step()` updates the model's weights.
+- `scheduler.step()` updates the learning rate according to the schedule.
 
-    for epoch in range(1, 6):
+In the examples above, the scheduler is called once at the end of each epoch.
 
-        # Training over all mini-batches happens here
+## Final Memory Line
 
-        print(
-            "LR used in this epoch:",
-            optimizer.param_groups[0]["lr"]
-        )
+**Exponential Decay = multiply the learning rate by `gamma` at every scheduler step.**
 
-        scheduler.step()
-
-The printed LR is the LR for the epoch that just finished. `scheduler.step()` changes it for the next epoch.
-
-## 10. Exponential Decay vs Step Decay
-
-Both reduce the learning rate, but their rules differ.
-
-### Exponential Decay
-
-The LR is multiplied by `gamma` at every scheduler call.
-
-Example: `gamma=0.5`, scheduler called once per epoch.
-
-    Epoch 1 uses 0.1
-    End of epoch 1: LR becomes 0.05
-
-    Epoch 2 uses 0.05
-    End of epoch 2: LR becomes 0.025
-
-    Epoch 3 uses 0.025
-    End of epoch 3: LR becomes 0.0125
-
-### Step Decay
-
-The LR is multiplied by `gamma` only after the chosen interval.
-
-Example: `gamma=0.5`, `step_size=3`, scheduler called once per epoch.
-
-    Epochs 1–3 use 0.1
-    End of epoch 3: LR becomes 0.05
-
-    Epochs 4–6 use 0.05
-    End of epoch 6: LR becomes 0.025
-
-**Difference:**
-- Exponential Decay: reduce at every scheduler call.
-- Step Decay: reduce after every chosen number of scheduler calls.
-
-## 11. What If We Call the Scheduler After Every Mini-Batch?
-
-The scheduler reduces the LR each time it is called.
-
-If we put `scheduler.step()` inside the mini-batch loop, Exponential Decay reduces the LR after every mini-batch.
-
-If we put it after the mini-batch loop, it reduces the LR once per epoch.
-
-The location of `scheduler.step()` determines how often the LR changes.
-
-## 12. Remember
-
-- Exponential Decay multiplies the current LR by `gamma`.
-- The LR changes each time `scheduler.step()` is called.
-- In our example, the scheduler is called once per epoch.
-- `optimizer.step()` updates model weights.
-- `scheduler.step()` updates the learning rate.
-- Exponential Decay does not use a `step_size` argument.
-- Step Decay uses `step_size` to decide how many scheduler calls to wait before reducing the LR.
+**Step Decay = multiply it by `gamma` every `step_size` scheduler steps.**
