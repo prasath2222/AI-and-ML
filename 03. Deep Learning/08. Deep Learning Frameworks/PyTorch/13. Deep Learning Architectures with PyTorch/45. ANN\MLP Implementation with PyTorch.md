@@ -1,4 +1,29 @@
+## ANN vs MLP
 
+### ANN — Artificial Neural Network
+- **ANN is the general term** for computer models inspired by how connected neurons process information.
+- An ANN contains artificial neurons arranged and connected in some structure.
+- ANN is a broad family that includes **MLPs, CNNs, RNNs, LSTMs, and Transformers**.
+- So, ANN does not refer to only one specific layer arrangement.
+
+### MLP — Multi-Layer Perceptron
+- **MLP is one specific type of ANN**.
+- It usually contains:
+  1. An input layer
+  2. One or more hidden layers
+  3. An output layer
+- It is typically **fully connected**: every neuron in one layer connects to every neuron in the next layer.
+- Information moves forward: **input → hidden layer(s) → output**.
+- Hidden layers commonly use activation functions, such as ReLU, to help the network learn nonlinear patterns.
+
+### Example
+
+```python
+model = nn.Sequential(
+    nn.Linear(1, 3),  # 1 input → 3 hidden neurons
+    nn.ReLU(),
+    nn.Linear(3, 1)   # 3 hidden neurons → 1 output
+)
 # ANN: Counting Hidden Layers and Hidden Neurons
 
 ## 1. The important difference
