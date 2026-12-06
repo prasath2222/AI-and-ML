@@ -1,269 +1,591 @@
-# Warm-up + Cosine Decay
+# Warmup + Cosine Learning Rate — From Zero
 
-## 1. What is it?
+## 1. What are we trying to do?
 
-Warm-up + Cosine Decay is a learning-rate schedule with two stages:
+A model learns by making updates.
 
-1. **Warm-up:** gradually increase the learning rate at the beginning of training.
-2. **Cosine Decay:** after warm-up, gradually decrease the learning rate.
+The learning rate (`lr`) controls how big each update is:
 
-The learning rate first rises, reaches its maximum, and then smoothly falls toward a chosen minimum.
+- Bigger learning rate: bigger changes.
+- Smaller learning rate: smaller changes.
 
-## 2. Why use it?
+Warmup + cosine learning rate uses two stages:
 
-The learning rate controls how large the model's parameter updates are during training.
-
-- A large learning rate makes larger updates.
-- A small learning rate makes smaller updates.
-
-Starting immediately with a large learning rate can make training unstable in some deep-learning setups. Keeping it large throughout training can also make it harder for the model to settle.
-
-Warm-up starts with smaller updates. Cosine decay gradually makes the updates smaller later in training.
-
-## 3. Stage One: Warm-up
-
-Warm-up means starting with a small learning rate and gradually increasing it.
-
-Example: maximum learning rate is 0.001, and warm-up lasts 4 steps.
-
-| Training step | Learning rate |
-|---:|---:|
-| 1 | 0.00025 |
-| 2 | 0.00050 |
-| 3 | 0.00075 |
-| 4 | 0.00100 |
-
-The learning rate does not jump straight to 0.001. It gradually rises toward it.
-
-### What is happening to the model?
-
-The model is training during warm-up. It is not waiting or doing nothing.
-
-Its updates are simply smaller at first, then gradually become larger.
-
-### Warm-up's purpose
-
-To avoid immediately starting training with the full learning rate.
-
-## 4. Stage Two: Cosine Decay
-
-After warm-up reaches the maximum learning rate, cosine decay begins.
-
-Cosine decay gradually reduces the learning rate toward a chosen minimum.
-
-Example:
-
-- Maximum learning rate: 0.001
-- Minimum learning rate: 0.0001
-
-| Training step | Learning rate |
-|---:|---:|
-| 4 | 0.00100 |
-| 5 | 0.00096 |
-| 6 | 0.00085 |
-| 7 | 0.00069 |
-| 8 | 0.00050 |
-| 9 | 0.00031 |
-| 10 | 0.00015 |
-| 11 | 0.00010 |
-
-These are illustrative values showing the pattern, not exact values for every scheduler implementation.
-
-### Why is it called cosine decay?
-
-The learning rate follows a smooth, cosine-shaped curve.
-
-- At first, it decreases gently.
-- Around the middle, it decreases more quickly.
-- Near the end, it slows down as it approaches the minimum.
-
-It is not a straight-line decrease.
-
-### Cosine decay's purpose
-
-To gradually reduce the size of the model's updates as training progresses.
-
-## 5. How the two stages work together
-
-Imagine training for 100 steps:
-
-- Steps 1–10: warm-up
-- Steps 11–100: cosine decay
+1. Warmup: slowly increase the learning rate.
+2. Cosine decay: smoothly decrease the learning rate.
 
 The learning rate follows this pattern:
 
-Learning rate
-    ^
-    |                 maximum LR
-    |               /\
-    |              /  \
-    |             /    \
-    |            /      \
-    |           /        \
-    |          /          \__
-    |         /               \__
-    |________/_____________________> Training steps
-         Warm-up       Cosine decay
+    small → increase → maximum → gradually decrease → minimum
 
-The first stage increases the learning rate.
-The second stage decreases it.
 
-## 6. Numerical example
+## 2. Example values
 
-Suppose:
+We will use these values:
 
-- Maximum learning rate: 0.001
-- Minimum learning rate: 0.0001
-- Total training steps: 100
-- Warm-up steps: 10
+    start_lr = 0.001
+    max_lr   = 0.1
+    min_lr   = 0.01
 
-### During warm-up
+    warmup_steps = 2
+    total_steps  = 6
 
-The learning rate gradually increases toward 0.001.
+Meaning:
 
-Step 1  -> 0.0001
-Step 2  -> 0.0002
-Step 3  -> 0.0003
-...
-Step 10 -> 0.0010
+    Start at 0.001.
+    Increase to 0.1 during warmup.
+    Then decrease to 0.01 using cosine decay.
 
-This is an illustrative linear warm-up.
+The 6 total steps include both warmup and cosine decay.
 
-### During cosine decay
+So:
 
-After warm-up, the learning rate gradually falls from 0.001 toward 0.0001.
+    warmup steps = 2
+    cosine steps = 6 - 2 = 4
 
-Step 10  -> 0.0010
-Step 25  -> lower than 0.0010
-Step 50  -> around the middle of the range
-Step 75  -> closer to the minimum
-Step 100 -> 0.0001
 
-The exact values depend on the scheduler and how its steps are counted.
+## 3. The two stages
 
-## 7. What controls the schedule?
+Stage 1 — Warmup:
 
-| Setting | Meaning |
-|---|---|
-| Maximum learning rate | Highest learning rate reached after warm-up |
-| Minimum learning rate | Lowest learning rate reached at the end of cosine decay |
-| Warm-up steps | How long the learning rate takes to rise |
-| Total training steps | Total number of scheduler steps planned |
-| Cosine duration | Remaining steps after warm-up |
+    0.001 → 0.0505 → 0.1
 
-If total training is 100 steps and warm-up is 10 steps:
+Stage 2 — Cosine decay:
 
-Cosine duration = 100 - 10 = 90 steps.
+    0.1 → 0.0868 → 0.055 → 0.0232 → 0.01
 
-## 8. PyTorch example
+Full pattern:
 
-This combines LinearLR for warm-up, CosineAnnealingLR for cosine decay, and SequentialLR to switch between them.
+    0.001 → 0.0505 → 0.1 → 0.0868 → 0.055 → 0.0232 → 0.01
 
-    import torch
-    import torch.nn as nn
 
-    model = nn.Linear(10, 1)
+## 4. Warmup calculation
 
-    optimizer = torch.optim.AdamW(
-        model.parameters(),
-        lr=0.001
-    )
+During warmup, we increase the learning rate evenly.
 
-    warmup_steps = 10
-    total_steps = 100
+We chose:
 
-    warmup = torch.optim.lr_scheduler.LinearLR(
-        optimizer,
-        start_factor=0.1,
-        end_factor=1.0,
-        total_iters=warmup_steps
-    )
+    start_lr = 0.001
+    max_lr   = 0.1
+    warmup_steps = 2
 
-    cosine = torch.optim.lr_scheduler.CosineAnnealingLR(
-        optimizer,
-        T_max=total_steps - warmup_steps,
-        eta_min=0.0001
-    )
+First calculate the gap:
 
-    scheduler = torch.optim.lr_scheduler.SequentialLR(
-        optimizer,
-        schedulers=[warmup, cosine],
-        milestones=[warmup_steps]
-    )
+    max_lr - start_lr
+    0.1 - 0.001 = 0.099
 
-    for step in range(total_steps):
-        # Run the normal training step here:
-        # calculate loss
-        # loss.backward()
-        # optimizer.step()
+There are 2 warmup steps.
 
-        optimizer.step()
-        scheduler.step()
+So the increase per step is:
 
-        current_lr = optimizer.param_groups[0]["lr"]
-        print(step + 1, current_lr)
+    0.099 / 2 = 0.0495
 
-### Important settings
+Now calculate each warmup step.
 
-- lr=0.001: the optimizer's maximum/target learning rate.
-- start_factor=0.1: warm-up begins at 10% of that learning rate.
-- end_factor=1.0: warm-up rises to 100%.
-- total_iters=10: warm-up lasts 10 scheduler steps.
-- T_max=90: cosine decay lasts 90 scheduler steps.
-- eta_min=0.0001: cosine decay's minimum learning rate.
+Step 0 — Starting value:
 
-The example shows scheduler structure. In a real training loop, calculate the loss, call loss.backward(), and call optimizer.step() as part of each training update.
+    lr = 0.001
 
-## 9. Steps versus epochs
+Step 1 — Add one increase:
 
-A **training step** usually means one optimizer update.
+    lr = 0.001 + 0.0495
+    lr = 0.0505
 
-An **epoch** means one complete pass through the training dataset.
+Step 2 — Add another increase:
 
-If scheduler.step() is called after every optimizer update, the schedule is measured in steps.
+    lr = 0.0505 + 0.0495
+    lr = 0.1
 
-If scheduler.step() is called once per epoch, the schedule is measured in epochs.
+Warmup is finished.
 
-The schedule's duration must match how often scheduler.step() is called.
+The learning rate has reached max_lr.
 
-## 10. Difference from ReduceLROnPlateau
 
-Warm-up + Cosine Decay:
-- follows a planned training schedule;
-- does not wait for validation loss to stop improving;
-- increases the learning rate first, then decreases it.
+## 5. Warmup formula
 
-ReduceLROnPlateau:
-- watches a metric such as validation loss;
-- reduces the learning rate when that metric stops improving for the configured patience.
+A simple linear warmup formula is:
 
-They are different scheduling approaches.
+    lr = start_lr + (max_lr - start_lr) * (t / warmup_steps)
 
-## 11. Common mistakes
+Here:
 
-### Mistake 1: Thinking warm-up decreases the learning rate
+    start_lr
+        The learning rate at the beginning.
 
-Incorrect. Warm-up increases the learning rate.
+    max_lr
+        The learning rate warmup is trying to reach.
 
-### Mistake 2: Thinking cosine decay starts at the small warm-up learning rate
+    t
+        The current warmup step.
 
-Cosine decay normally begins after warm-up reaches the maximum learning rate.
+    warmup_steps
+        How many steps warmup lasts.
 
-### Mistake 3: Thinking cosine decay waits for validation loss
+    t / warmup_steps
+        How much of warmup has passed.
 
-It does not. It follows its planned number of scheduler steps.
+Using our example:
 
-### Mistake 4: Confusing steps and epochs
+    start_lr = 0.001
+    max_lr = 0.1
+    warmup_steps = 2
 
-A scheduler called every batch/update counts steps. A scheduler called every epoch counts epochs.
+At t = 1:
 
-### Mistake 5: Giving the schedule the wrong total duration
+    lr = 0.001 + (0.1 - 0.001) * (1 / 2)
 
-If training is planned for 100 scheduler steps and warm-up uses 10, cosine decay should cover the remaining 90 steps in this example.
+    lr = 0.001 + 0.099 * 0.5
 
-## 12. Final memory sentence
+    lr = 0.001 + 0.0495
 
-Warm-up + Cosine Decay = gradually increase the learning rate at the beginning, then smoothly decrease it for the rest of training.
+    lr = 0.0505
 
-Warm-up controls the beginning.
-Cosine decay controls the later training period.
+At t = 2:
+
+    lr = 0.001 + (0.1 - 0.001) * (2 / 2)
+
+    lr = 0.001 + 0.099 * 1
+
+    lr = 0.1
+
+
+## 6. Why does warmup increase evenly?
+
+The formula uses:
+
+    t / warmup_steps
+
+For 2 warmup steps:
+
+    t = 0: 0 / 2 = 0
+    t = 1: 1 / 2 = 0.5
+    t = 2: 2 / 2 = 1
+
+These mean:
+
+    0     = 0% of warmup completed
+    0.5   = 50% completed
+    1     = 100% completed
+
+The formula uses this progress to move from start_lr to max_lr.
+
+This is called linear warmup because the increase is even.
+
+
+## 7. Cosine decay begins after warmup
+
+Warmup has reached:
+
+    lr = 0.1
+
+Now cosine decay begins.
+
+The cosine stage lasts:
+
+    total_steps - warmup_steps
+
+    6 - 2 = 4 cosine steps
+
+For cosine decay, we use:
+
+    max_lr = 0.1
+    min_lr = 0.01
+    T_max = 4
+
+Important:
+
+    T_max is 4 for the cosine stage.
+
+It is not 6 here because 2 of the 6 steps were used for warmup.
+
+
+## 8. Cosine decay formula
+
+The cosine decay formula is:
+
+    lr = min_lr + 0.5 * (max_lr - min_lr)
+         * (1 + cos(pi * t / T_max))
+
+For our example:
+
+    lr = 0.01 + 0.5 * (0.1 - 0.01)
+         * (1 + cos(pi * t / 4))
+
+Here, t means the current step inside the cosine stage.
+
+It starts at:
+
+    t = 0
+
+It ends at:
+
+    t = 4
+
+
+## 9. Calculate cosine step 0
+
+At the beginning of cosine decay:
+
+    t = 0
+    T_max = 4
+
+Put the numbers into the formula:
+
+    lr = 0.01 + 0.5 * (0.1 - 0.01)
+         * (1 + cos(3.14 * 0 / 4))
+
+Calculate the angle:
+
+    3.14 * 0 / 4 = 0
+
+Calculate cosine:
+
+    cos(0) = 1
+
+Add 1:
+
+    1 + 1 = 2
+
+Multiply by 0.5:
+
+    0.5 * 2 = 1
+
+Calculate the learning-rate gap:
+
+    0.1 - 0.01 = 0.09
+
+Multiply by the gap:
+
+    1 * 0.09 = 0.09
+
+Add min_lr:
+
+    0.01 + 0.09 = 0.1
+
+So:
+
+    cosine step 0: lr = 0.1
+
+This matches the value warmup reached.
+
+
+## 10. Calculate cosine step 1
+
+At cosine step 1:
+
+    t = 1
+    T_max = 4
+
+Start with the formula:
+
+    lr = 0.01 + 0.5 * (0.1 - 0.01)
+         * (1 + cos(3.14 * 1 / 4))
+
+Calculate the gap:
+
+    0.1 - 0.01 = 0.09
+
+Calculate the angle:
+
+    3.14 * 1 / 4 = 0.785
+
+Calculate cosine:
+
+    cos(0.785) ≈ 0.7071
+
+Add 1:
+
+    1 + 0.7071 = 1.7071
+
+Multiply by 0.5:
+
+    0.5 * 1.7071 = 0.85355
+
+Multiply by the gap:
+
+    0.85355 * 0.09 ≈ 0.07682
+
+Add min_lr:
+
+    0.01 + 0.07682 ≈ 0.08682
+
+So:
+
+    cosine step 1: lr ≈ 0.0868
+
+
+## 11. Calculate cosine step 2
+
+At cosine step 2:
+
+    t = 2
+    T_max = 4
+
+Put in the numbers:
+
+    lr = 0.01 + 0.5 * 0.09
+         * (1 + cos(3.14 * 2 / 4))
+
+Calculate the angle:
+
+    3.14 * 2 / 4 = 1.57
+
+Calculate cosine:
+
+    cos(1.57) ≈ 0
+
+Add 1:
+
+    1 + 0 = 1
+
+Multiply by 0.5:
+
+    0.5 * 1 = 0.5
+
+Multiply by the gap:
+
+    0.5 * 0.09 = 0.045
+
+Add min_lr:
+
+    0.01 + 0.045 = 0.055
+
+So:
+
+    cosine step 2: lr ≈ 0.055
+
+
+## 12. Calculate cosine step 3
+
+At cosine step 3:
+
+    t = 3
+    T_max = 4
+
+Put in the numbers:
+
+    lr = 0.01 + 0.5 * 0.09
+         * (1 + cos(3.14 * 3 / 4))
+
+Calculate the angle:
+
+    3.14 * 3 / 4 = 2.355
+
+Calculate cosine:
+
+    cos(2.355) ≈ -0.7071
+
+Add 1:
+
+    1 + (-0.7071) = 0.2929
+
+Multiply by 0.5:
+
+    0.5 * 0.2929 = 0.14645
+
+Multiply by the gap:
+
+    0.14645 * 0.09 ≈ 0.01318
+
+Add min_lr:
+
+    0.01 + 0.01318 ≈ 0.02318
+
+So:
+
+    cosine step 3: lr ≈ 0.0232
+
+
+## 13. Calculate cosine step 4
+
+At the end of cosine decay:
+
+    t = 4
+    T_max = 4
+
+Put in the numbers:
+
+    lr = 0.01 + 0.5 * 0.09
+         * (1 + cos(3.14 * 4 / 4))
+
+Calculate the angle:
+
+    3.14 * 4 / 4 = 3.14
+
+Calculate cosine:
+
+    cos(3.14) ≈ -1
+
+Add 1:
+
+    1 + (-1) = 0
+
+Multiply by 0.5:
+
+    0.5 * 0 = 0
+
+Multiply by the gap:
+
+    0 * 0.09 = 0
+
+Add min_lr:
+
+    0.01 + 0 = 0.01
+
+So:
+
+    cosine step 4: lr = 0.01
+
+The minimum learning rate has been reached.
+
+
+## 14. Full calculation table
+
+We used:
+
+    start_lr = 0.001
+    max_lr = 0.1
+    min_lr = 0.01
+
+    warmup_steps = 2
+    total_steps = 6
+    cosine_steps = 4
+
+The learning rate is:
+
+    Step 0: 0.001
+    Step 1: 0.0505
+    Step 2: 0.1
+    Step 3: 0.0868
+    Step 4: 0.055
+    Step 5: 0.0232
+    Step 6: 0.01
+
+The pattern is:
+
+    Warmup:
+        0.001 → 0.0505 → 0.1
+
+    Cosine decay:
+        0.1 → 0.0868 → 0.055 → 0.0232 → 0.01
+
+
+## 15. What does each setting mean?
+
+    start_lr
+        The learning rate used at the beginning of warmup.
+
+    max_lr
+        The highest learning rate.
+        Warmup increases toward this value.
+
+    min_lr
+        The lowest learning rate.
+        Cosine decay decreases toward this value.
+
+    warmup_steps
+        How many steps are used to increase the learning rate.
+
+    total_steps
+        The total number of steps in the whole schedule.
+
+    cosine_steps
+        The number of steps left for cosine decay.
+
+    cosine_steps = total_steps - warmup_steps
+
+    t during warmup
+        Counts warmup steps.
+
+    t during cosine decay
+        Counts steps inside the cosine stage.
+
+    T_max
+        The number of steps in the cosine stage.
+
+
+## 16. Important: warmup step count and cosine step count
+
+In this example:
+
+    total_steps = 6
+    warmup_steps = 2
+
+Therefore:
+
+    cosine_steps = 6 - 2 = 4
+
+Do not use T_max = 6 for this example's cosine stage.
+
+The first 2 steps are warmup.
+Only the remaining 4 steps are cosine decay.
+
+
+## 17. Simple Python calculation
+
+    import math
+
+    start_lr = 0.001
+    max_lr = 0.1
+    min_lr = 0.01
+
+    warmup_steps = 2
+    total_steps = 6
+    cosine_steps = total_steps - warmup_steps
+
+    for step in range(total_steps + 1):
+
+        if step <= warmup_steps:
+            # Warmup
+            lr = start_lr + (max_lr - start_lr) * (
+                step / warmup_steps
+            )
+
+        else:
+            # Cosine decay
+            t = step - warmup_steps
+
+            lr = min_lr + 0.5 * (max_lr - min_lr) * (
+                1 + math.cos(math.pi * t / cosine_steps)
+            )
+
+        print(step, lr)
+
+The `if` chooses which stage to use:
+
+    step <= warmup_steps
+        Use warmup.
+
+    step > warmup_steps
+        Use cosine decay.
+
+During cosine decay:
+
+    t = step - warmup_steps
+
+This changes the global training step into the step number inside the cosine stage.
+
+
+## 18. Final meaning
+
+Warmup cosine combines two learning-rate behaviors:
+
+    Warmup:
+        Increase the learning rate gradually.
+
+    Cosine decay:
+        Decrease the learning rate smoothly.
+
+The warmup stage helps avoid starting training with a learning rate that is too large.
+
+The cosine stage gradually reduces the learning rate so the model can make smaller updates later in training.
+
+The whole schedule:
+
+    small learning rate
+        ↓
+    warm up to max_lr
+        ↓
+    cosine decrease
+        ↓
+    reach min_lr
