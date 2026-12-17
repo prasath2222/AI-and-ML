@@ -2,11 +2,7 @@
 
 ## 1. Dataset
 
-We use sequential data.
-
-Example: Predicting the next value using previous values.
-
-| Row | T1 (Previous Value) | T2 (Current Value) | Actual Y (Next Value) |
+| Row | Previous Value (T1) | Current Value (T2) | Next Value (Y) |
 |---:|---:|---:|---:|
 | 1 | 1 | 2 | 3 |
 | 2 | 2 | 3 | 4 |
@@ -30,7 +26,15 @@ We use this model:
 
 `1 input feature → 1 hidden neuron → 1 output neuron`
 
-The same RNN cell processes both time steps.
+The hidden neuron is reused at every time step.
+
+Time steps:
+
+`T1 → T2`
+
+Hidden states:
+
+`H1, H2`
 
 ## 3. Hidden-neuron weight and bias values
 
@@ -42,21 +46,23 @@ The same RNN cell processes both time steps.
 
 These are the starting values for our example model.
 
+IMPORTANT:
+
+- Wx connects the current input to the hidden neuron.
+- Wh connects the previous hidden state to the current hidden state.
+- Bh is the hidden bias.
+
+The same Wx, Wh and Bh are reused at T1 and T2.
+
 ## 4. Output-neuron weight and bias values
 
 | Connection | Weight |
 |---|---:|
-| Hidden state → Output | 2 |
+| H2 → Output | 2 |
 
 Output bias:
 
 `0`
-
-IMPORTANT:
-
-RNN uses the same input-to-hidden weight and hidden-to-hidden weight at every time step.
-
-It does not create separate weights for T1 and T2.
 
 ---
 
@@ -64,7 +70,7 @@ It does not create separate weights for T1 and T2.
 
 ## 1. Dataset: Row 1
 
-| T1 | T2 | Actual Y |
+| T1: Previous Value | T2: Current Value | Actual Y: Next Value |
 |---:|---:|---:|
 | 1 | 2 | 3 |
 
@@ -74,35 +80,39 @@ We use this row to calculate one prediction.
 
 | Parameter | Value |
 |---|---:|
-| Wx | 0.5 |
-| Wh | 0.5 |
-| Bh | 0 |
+| Input-to-hidden weight (Wx) | 0.5 |
+| Hidden-to-hidden weight (Wh) | 0.5 |
+| Hidden bias (Bh) | 0 |
 
 ## 3. Calculate hidden-neuron outputs
 
 For each time step:
 
-`Hidden output = ReLU((Input × Wx) + (Previous hidden state × Wh) + Bh)`
+`Output = ReLU((Current input × Wx) + (Previous hidden state × Wh) + Bh)`
 
-### T1 — First time step
+### H1
 
-Input = 1
+At T1:
+
+T1 = 1
 
 Previous hidden state = 0
 
-`H1 = ReLU((1 × 0.5) + (0 × 0.5) + 0)`
+`ReLU((1 × 0.5) + (0 × 0.5) + 0)`
 
-`= ReLU(0.5)`
+`= ReLU(0.5 + 0)`
 
 `= 0.5`
 
-### T2 — Second time step
+### H2
 
-Input = 2
+At T2:
+
+T2 = 2
 
 Previous hidden state = H1 = 0.5
 
-`H2 = ReLU((2 × 0.5) + (0.5 × 0.5) + 0)`
+`ReLU((2 × 0.5) + (0.5 × 0.5) + 0)`
 
 `= ReLU(1 + 0.25)`
 
@@ -112,17 +122,19 @@ Hidden-state outputs:
 
 `[0.5, 1.25]`
 
+Order: [H1, H2]
+
 ## 4. Output-neuron weights and bias
 
-| Connection | Output weight |
+| Hidden state | Output weight |
 |---|---:|
-| H2 → Output | 2 |
+| H2 | 2 |
 
 Output bias = `0`
 
 ## 5. Calculate the prediction
 
-`Prediction = (H2 × Wy) + By`
+`Prediction = (H2 × 2) + Bias`
 
 Substitute the final hidden state:
 
@@ -215,11 +227,11 @@ dMSE/dPrediction = 2 × (Prediction − Actual Y)
 
 ### Final Hidden State
 
-**H2 = 1.25**
+**Final hidden state = 1.25**
 
 ### Output Weight
 
-**Wy = 2**
+**Output weight = 2**
 
 ### 🔴 Apply Blame-Assignment Rule
 
@@ -305,6 +317,14 @@ ReLU derivative = 1
 
 = **−2**
 
+### 🟢 Final H2 Gradients
+
+**H2 input-to-hidden weight contribution = −4**
+
+**H2 hidden-to-hidden weight contribution = −1**
+
+**H2 bias contribution = −2**
+
 ---
 
 ## 🔴 Step 5: Backpropagation Through H1
@@ -336,8 +356,6 @@ Bh = 0
 **H1 final output = ReLU(0.5) = 0.5**
 
 ### 🔴 Apply Blame-Assignment Rule
-
-The gradient must travel backwards from H2 to H1.
 
 **Gradient reaching H1 = Gradient after H2 × Hidden-to-hidden weight**
 
@@ -379,6 +397,14 @@ ReLU derivative = 1
 
 = **−1**
 
+### 🟢 Final H1 Gradients
+
+**H1 input-to-hidden weight contribution = −1**
+
+**H1 hidden-to-hidden weight contribution = 0**
+
+**H1 bias contribution = −1**
+
 ---
 
 ## 🔴 Step 6: Find Output Bias Gradient
@@ -393,59 +419,47 @@ Output bias is added directly to the prediction.
 
 ---
 
-## 🟢 Step 7: Calculate Total RNN Gradients
+# 🟢 Step 7: Final Gradients
 
-IMPORTANT:
-
-RNN reuses the same weights and biases at every time step.
-
-Therefore, we add the gradient contributions from T1 and T2.
-
-### Input-to-Hidden Weight (Wx)
+### Input-to-Hidden Weight Gradient
 
 T1 contribution = −1
 
 T2 contribution = −4
 
-Total:
-
-Wx gradient = −1 + (−4)
+**Wx gradient = −1 + (−4)**
 
 = **−5**
 
-### Hidden-to-Hidden Weight (Wh)
+### Hidden-to-Hidden Weight Gradient
 
 T1 contribution = 0
 
 T2 contribution = −1
 
-Total:
-
-Wh gradient = 0 + (−1)
+**Wh gradient = 0 + (−1)**
 
 = **−1**
 
-### Hidden Bias (Bh)
+### Hidden Bias Gradient
 
 T1 contribution = −1
 
 T2 contribution = −2
 
-Total:
-
-Bh gradient = −1 + (−2)
+**Bh gradient = −1 + (−2)**
 
 = **−3**
 
-### Output Weight (Wy)
+### Output-Weight Gradient
 
-Output-weight gradient = **−1.25**
+**Output-weight gradient = −1.25**
 
-### Output Bias (By)
+### Output Bias Gradient
 
-Output-bias gradient = **−1**
+**Output bias gradient = −1**
 
-### 🟢 Final Gradients
+### 🟢 Final RNN Gradients
 
 | Parameter | Gradient |
 |---|---:|
@@ -457,7 +471,7 @@ Output-bias gradient = **−1**
 
 ---
 
-## 🟢 Step 8: Backpropagation Complete
+## 🟢 Backpropagation Complete
 
 We calculated gradients for all 5 trainable parameters:
 
@@ -466,6 +480,12 @@ We calculated gradients for all 5 trainable parameters:
 - 1 hidden bias
 - 1 output weight
 - 1 output bias
+
+IMPORTANT:
+
+RNN reuses weights and biases across time steps.
+
+Therefore, we add the gradient contributions from T1 and T2.
 
 Next: Update the weights and biases using Gradient Descent.
 
@@ -506,6 +526,8 @@ Where:
 For our example:
 
 **Learning rate = 0.01**
+
+This means we multiply each gradient by 0.01 before updating its parameter.
 
 ---
 
@@ -555,6 +577,8 @@ Learning rate = 0.01
 
 = 0.5 − (0.01 × −1)
 
+= 0.5 − (−0.01)
+
 = 0.5 + 0.01
 
 = **0.51**
@@ -582,6 +606,8 @@ Learning rate = 0.01
 **New bias = Old bias − (Learning rate × Bias gradient)**
 
 = 0 − (0.01 × −3)
+
+= 0 − (−0.03)
 
 = 0 + 0.03
 
@@ -611,6 +637,8 @@ Learning rate = 0.01
 
 = 2 − (0.01 × −1.25)
 
+= 2 − (−0.0125)
+
 = 2 + 0.0125
 
 = **2.0125**
@@ -638,6 +666,8 @@ Learning rate = 0.01
 **New output bias = Old output bias − (Learning rate × Gradient)**
 
 = 0 − (0.01 × −1)
+
+= 0 − (−0.01)
 
 = 0 + 0.01
 
@@ -687,9 +717,13 @@ Calculate the new loss
 
 Old loss = 0.25
 
-New loss = Recalculate using updated weights and biases.
+New loss = Recalculate using the updated weights and biases.
 
 The goal is for the new loss to become smaller.
+
+If the loss decreases, the update helped the model.
+
+If the loss increases, the update may have been too large or moved in an unhelpful direction.
 
 ---
 
@@ -709,7 +743,7 @@ Prediction − Actual Value
 
 **Backpropagation Through Time**
 
-Calculate gradients backwards through the time steps.
+Calculate gradients for all weights and biases across the time steps.
 
 ↓
 
@@ -727,15 +761,23 @@ Calculate a new prediction and loss.
 
 ## 🟢 Important Difference
 
-**Forward propagation:** Calculates predictions.
-
-**Loss function:** Calculates prediction error.
-
-**BPTT:** Calculates gradients by moving backwards through time steps.
+**Backpropagation Through Time:** Calculates gradients by moving backwards through the time steps.
 
 **Optimizer:** Uses gradients to update weights and biases.
 
 **Gradient Descent:** One optimization method that updates parameters using the learning rate and gradients.
+
+---
+
+## 🟢 Final Result
+
+We have completed one training cycle:
+
+**Prediction → Loss → Backpropagation Through Time → Gradient Descent → Updated Parameters**
+
+The RNN now has updated weights and biases.
+
+Next, we perform forward propagation again to check whether the loss has decreased.
 
 ---
 
@@ -746,41 +788,19 @@ Calculate a new prediction and loss.
     import torch
     import torch.nn as nn
 
-## 🔵 2. Prepare the training data
+## 🔵 2. Prepare the training example
 
-    X = torch.tensor([
-        [[1.0], [2.0]],
-        [[2.0], [3.0]],
-        [[3.0], [4.0]],
-        [[4.0], [5.0]],
-        [[5.0], [6.0]]
-    ])
+    X = torch.tensor([[[1.0], [2.0]]])
+    actual_y = torch.tensor([[3.0]])
 
-    actual_y = torch.tensor([
-        [3.0],
-        [4.0],
-        [5.0],
-        [6.0],
-        [7.0]
-    ])
+- Input sequence: `X = [1, 2]`
+- Actual output `Y = 3`
 
-## 🔵 3. Understand the input shape
-
-    print(X.shape)
-
-Output:
-
-    torch.Size([5, 2, 1])
-
-- 5 = Number of sequences
-- 2 = Number of time steps
-- 1 = Number of features at each time step
-
-## 🔵 4. Create the RNN
+## 🔵 3. Create the RNN
 
 Network structure:
 
-    1 input feature → 1 hidden neuron → 1 output neuron
+`1 input feature → 1 hidden neuron → 1 output neuron`
 
     class SimpleRNN(nn.Module):
 
@@ -797,6 +817,27 @@ Network structure:
 
             self.output = nn.Linear(1, 1)
 
+            # Set the weights and biases from our example
+            with torch.no_grad():
+
+                self.rnn.weight_ih_l0.copy_(
+                    torch.tensor([[0.5]])
+                )
+
+                self.rnn.weight_hh_l0.copy_(
+                    torch.tensor([[0.5]])
+                )
+
+                self.rnn.bias_ih_l0.zero_()
+
+                self.rnn.bias_hh_l0.zero_()
+
+                self.output.weight.copy_(
+                    torch.tensor([[2.0]])
+                )
+
+                self.output.bias.zero_()
+
         def forward(self, x):
 
             rnn_output, hidden_state = self.rnn(x)
@@ -805,45 +846,11 @@ Network structure:
 
             prediction = self.output(last_time_step)
 
-            return prediction
+            return prediction, rnn_output, hidden_state
 
-## 🔵 5. Create the model
+## 🔵 4. Create the model, loss function, and optimizer
 
     model = SimpleRNN()
-
-## 🔵 6. Set the starting weights and biases
-
-    with torch.no_grad():
-
-        model.rnn.weight_ih_l0.copy_(
-            torch.tensor([[0.5]])
-        )
-
-        model.rnn.weight_hh_l0.copy_(
-            torch.tensor([[0.5]])
-        )
-
-        model.rnn.bias_ih_l0.zero_()
-
-        model.rnn.bias_hh_l0.zero_()
-
-        model.output.weight.copy_(
-            torch.tensor([[2.0]])
-        )
-
-        model.output.bias.zero_()
-
-IMPORTANT:
-
-- weight_ih_l0 = Input-to-hidden weight (Wx)
-- weight_hh_l0 = Hidden-to-hidden weight (Wh)
-- bias_ih_l0 and bias_hh_l0 = Hidden biases
-- output.weight = Hidden-to-output weight (Wy)
-- output.bias = Output bias (By)
-
-PyTorch uses two bias tensors inside nn.RNN. Their values are added together in the RNN calculation.
-
-## 🔵 7. Create the loss function and optimizer
 
     loss_function = nn.MSELoss()
 
@@ -852,26 +859,43 @@ PyTorch uses two bias tensors inside nn.RNN. Their values are added together in 
         lr=0.01
     )
 
-## 🔵 8. Forward pass
+- `MSELoss()` calculates the error.
+- `SGD()` is the optimizer.
+- `lr=0.01` is the learning rate.
 
-    prediction = model(X)
+## 🟢 5. Forward pass
+
+    prediction, rnn_output, hidden_state = model(X)
 
     loss = loss_function(prediction, actual_y)
 
-    print("Prediction:", prediction.detach())
+    print("All hidden states:", rnn_output.detach())
+
+    print("Final hidden state:", hidden_state.detach())
+
+    print("Prediction:", prediction.item())
 
     print("Loss:", loss.item())
 
-## 🟠 9. Backpropagation — calculate gradients
+Expected values:
+
+    H1 = 0.5
+    H2 = 1.25
+
+    Prediction = 2.5
+
+    Loss = 0.25
+
+## 🟠 6. Backpropagation — calculate gradients
 
     optimizer.zero_grad()
 
     loss.backward()
 
-- zero_grad() clears old gradients.
-- backward() calculates gradients.
-- For RNN, PyTorch performs Backpropagation Through Time (BPTT).
-- No weights are updated yet.
+- `zero_grad()` clears old gradients.
+- `backward()` calculates gradients for the weights and biases.
+- PyTorch automatically performs Backpropagation Through Time (BPTT).
+- **No weights are updated yet.**
 
 Display the gradients:
 
@@ -881,10 +905,10 @@ Display the gradients:
     print("Hidden-to-hidden weight gradient:")
     print(model.rnn.weight_hh_l0.grad)
 
-    print("Input bias gradient:")
+    print("First RNN bias gradient:")
     print(model.rnn.bias_ih_l0.grad)
 
-    print("Recurrent bias gradient:")
+    print("Second RNN bias gradient:")
     print(model.rnn.bias_hh_l0.grad)
 
     print("Output weight gradient:")
@@ -893,30 +917,72 @@ Display the gradients:
     print("Output bias gradient:")
     print(model.output.bias.grad)
 
-## 🟢 10. Optimizer — update weights and biases
+## 🟢 7. Optimizer — update weights and biases
 
     optimizer.step()
 
-step() updates the model parameters using the gradients calculated by backward().
+`step()` updates the model parameters using the gradients calculated by `backward()`.
 
-## 🔵 11. Calculate the new prediction and loss
+Display the updated parameters:
 
-    new_prediction = model(X)
+    print("Updated input-to-hidden weight:")
+    print(model.rnn.weight_ih_l0.detach())
+
+    print("Updated hidden-to-hidden weight:")
+    print(model.rnn.weight_hh_l0.detach())
+
+    print("Updated RNN biases:")
+    print(model.rnn.bias_ih_l0.detach())
+    print(model.rnn.bias_hh_l0.detach())
+
+    print("Updated output weight:")
+    print(model.output.weight.detach())
+
+    print("Updated output bias:")
+    print(model.output.bias.detach())
+
+## 🔵 8. Calculate the new prediction and loss
+
+    new_prediction, _, _ = model(X)
 
     new_loss = loss_function(new_prediction, actual_y)
 
-    print("New prediction:", new_prediction.detach())
+    print("Prediction after update:", new_prediction.item())
 
-    print("New loss:", new_loss.item())
+    print("Loss after update:", new_loss.item())
 
-## 🔴 12. Complete training loop
+## 🔴 9. The complete training sequence
+
+    # 1. Forward pass
+    prediction, rnn_output, hidden_state = model(X)
+
+    # 2. Calculate loss
+    loss = loss_function(prediction, actual_y)
+
+    # 3. Clear old gradients
+    optimizer.zero_grad()
+
+    # 4. Backpropagation Through Time
+    loss.backward()
+
+    # 5. Optimizer: update weights and biases
+    optimizer.step()
+
+**Remember:**
+
+    Forward pass  → Calculate hidden states and prediction
+    Loss          → Calculate prediction error
+    backward()    → Calculate gradients through time
+    step()        → Update weights and biases
+
+## 🔵 10. Complete RNN training loop
 
     epochs = 100
 
     for epoch in range(epochs):
 
         # Forward pass
-        prediction = model(X)
+        prediction, rnn_output, hidden_state = model(X)
 
         # Calculate loss
         loss = loss_function(prediction, actual_y)
@@ -930,39 +996,20 @@ step() updates the model parameters using the gradients calculated by backward()
         # Update weights and biases
         optimizer.step()
 
+        # Display training progress
         if (epoch + 1) % 10 == 0:
 
             print(
                 f"Epoch [{epoch + 1}/{epochs}], "
+                f"Prediction: {prediction.item():.4f}, "
                 f"Loss: {loss.item():.4f}"
             )
 
-## 🔵 13. Final prediction
-
-    model.eval()
-
-    with torch.no_grad():
-
-        test_input = torch.tensor([
-            [[6.0], [7.0]]
-        ])
-
-        final_prediction = model(test_input)
-
-        print("Final prediction:", final_prediction.item())
-
 ## Training sequence
 
-1. model(X) performs forward propagation and calculates predictions.
-2. loss_function(prediction, actual_y) calculates the loss.
-3. optimizer.zero_grad() clears old gradients.
-4. loss.backward() calculates gradients through BPTT.
-5. optimizer.step() updates weights and biases.
-6. Run forward propagation again to calculate the new prediction and loss.
-
-**Remember:**
-
-    Forward pass  → Calculate prediction
-    Loss          → Calculate prediction error
-    backward()    → Calculate gradients through time
-    step()        → Update weights and biases
+1. `model(X)` performs the forward pass and calculates the prediction.
+2. `loss_function(prediction, actual_y)` calculates the loss.
+3. `optimizer.zero_grad()` clears old gradients.
+4. `loss.backward()` calculates gradients through BPTT.
+5. `optimizer.step()` updates the weights and biases.
+6. Run the forward pass again to calculate the new prediction and loss.
