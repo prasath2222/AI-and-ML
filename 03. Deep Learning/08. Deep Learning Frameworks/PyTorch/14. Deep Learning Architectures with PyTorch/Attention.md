@@ -1,60 +1,63 @@
-Attention Mechanism — Dataset, Network, Scores and Weights
+# Attention Mechanism — Complete Numerical Notes
 
-1. What Is Attention Mechanism?
+## 1. What Is Attention Mechanism?
 
-Attention is a mechanism that helps a neural network identify which parts of the input sequence are important for the current output.
+Attention is a mechanism that helps a neural network identify which parts of an input sequence are important for generating an output.
 
 In basic Seq2Seq:
 
 - Encoder processes the complete input sequence.
-- Its final hidden state is passed to the decoder.
-- The decoder uses that information to generate the output.
+- Encoder's final hidden state is passed to the decoder.
+- Decoder uses that information to generate output.
 
 One limitation is that the decoder mainly depends on the encoder's final hidden state.
 
 Attention improves this by allowing the decoder to look at all encoder time-step outputs.
 
-Example
+### Example
 
-Suppose we have this input sentence:
+Input sentence:
 
-"I love machine learning"
+`I love machine learning`
 
-When generating an output, the decoder can look at all three input words and give different importance to each word.
+When generating an output, the decoder can look at all input words and give different importance to each word.
 
-Input:
-I       love       machine learning
-↓         ↓              ↓
-Encoder processes all words
-             ↓
-       Attention
-             ↓
-   Selects relevant information
-             ↓
-          Decoder
-             ↓
-       Output word
+```text
+Input Sequence
+      ↓
+    Encoder
+      ↓
+All Encoder Time-Step Outputs
+      ↓
+    Attention
+      ↓
+Select Relevant Information
+      ↓
+    Decoder
+      ↓
+  Output Word
+```
 
-Applications
+### Applications
 
 - Language translation.
 - Text summarization.
-- Text generation.
 - Speech recognition.
+- Text generation.
 - Sequence prediction.
 - Transformers.
 
 ---
 
-2. Understanding Attention
+## 2. Understanding Attention
 
 Attention has three important components:
 
-1. Query
-2. Key
-3. Value
+1. Query (Q)
+2. Key (K)
+3. Value (V)
 
-Query (Q)
+### Query (Q)
 
 The query represents what the decoder is currently looking for.
 
@@ -62,19 +65,19 @@ Example:
 
 The decoder wants information to generate its next output.
 
-Key (K)
+### Key (K)
 
 Keys represent the information available from each encoder time step.
 
 The attention mechanism compares the query with these keys.
 
-Value (V)
+### Value (V)
 
-Values contain the actual information that can be collected from the encoder time steps.
+Values contain the actual information that can be collected from encoder time steps.
 
-The attention mechanism uses the attention weights to combine these values.
+The attention mechanism uses attention weights to combine these values.
 
-Simple Understanding
+### Simple Understanding
 
 - Query = What information are we looking for?
 - Key = What information is available?
@@ -82,7 +85,7 @@ Simple Understanding
 
 ---
 
-3. Understanding Attention Scores
+## 3. Understanding Attention Scores
 
 The attention mechanism compares the query with every key.
 
@@ -92,25 +95,29 @@ Example:
 
 Suppose the encoder has three time steps.
 
+```text
 Encoder Time Step 1 → Key 1
 Encoder Time Step 2 → Key 2
 Encoder Time Step 3 → Key 3
+```
 
 The decoder produces a query.
 
 The attention mechanism compares the query with all three keys.
 
+```text
 Query
   ↓
 Compare with Key 1 → Score 1
 Compare with Key 2 → Score 2
 Compare with Key 3 → Score 3
+```
 
 Higher attention scores mean greater relevance before normalization.
 
 ---
 
-4. Softmax — Attention Weights
+## 4. Softmax — Attention Weights
 
 Attention scores are passed through Softmax.
 
@@ -120,13 +127,12 @@ All attention weights add up to 1.
 
 Example:
 
-Time Step| Attention Score| Attention Weight
-T1| 1| 0.4223
-T2| 0| 0.1554
-T3| 1| 0.4223
-Total| | 1.0000
-
-The attention mechanism assigns different importance to different time steps.
+| Time Step | Attention Score | Attention Weight |
+|---|---:|---:|
+| T1 | 1 | 0.4223 |
+| T2 | 0 | 0.1554 |
+| T3 | 1 | 0.4223 |
+| Total | | 1.0000 |
 
 Important:
 
@@ -136,203 +142,211 @@ Important:
 
 ---
 
-Attention — Numerical Forward Propagation
+# Attention — Numerical Forward Propagation
 
-1. Numerical Example
+## 1. Numerical Example
 
-We will use a simple example with three encoder time steps.
+We will use three encoder time steps.
 
 Each encoder time step produces two values.
 
 Encoder outputs:
 
+```text
 Time Step 1 → [1, 0]
 Time Step 2 → [0, 1]
 Time Step 3 → [1, 1]
+```
 
-The decoder produces the query:
+Decoder query:
 
-"Query = [1, 0]"
+`Query = [1, 0]`
 
 For this example, we use dot-product attention.
 
-2. Calculate Attention Scores
+## 2. Calculate Attention Scores
 
 We compare the query with each encoder key using multiplication and addition.
 
 Formula:
 
-"Attention Score = Query × Key"
+`Attention Score = Query × Key`
 
-Time Step 1
+### Time Step 1
 
 Query:
 
-"[1, 0]"
+`[1, 0]`
 
 Key:
 
-"[1, 0]"
+`[1, 0]`
 
 Calculation:
 
-"(1 × 1) + (0 × 0) = 1"
+`(1 × 1) + (0 × 0) = 1`
 
 Score 1:
 
-"1"
+`1`
 
-Time Step 2
+### Time Step 2
 
 Query:
 
-"[1, 0]"
+`[1, 0]`
 
 Key:
 
-"[0, 1]"
+`[0, 1]`
 
 Calculation:
 
-"(1 × 0) + (0 × 1) = 0"
+`(1 × 0) + (0 × 1) = 0`
 
 Score 2:
 
-"0"
+`0`
 
-Time Step 3
+### Time Step 3
 
 Query:
 
-"[1, 0]"
+`[1, 0]`
 
 Key:
 
-"[1, 1]"
+`[1, 1]`
 
 Calculation:
 
-"(1 × 1) + (0 × 1) = 1"
+`(1 × 1) + (0 × 1) = 1`
 
 Score 3:
 
-"1"
+`1`
 
 Final attention scores:
 
-"[1, 0, 1]"
+`[1, 0, 1]`
 
 ---
 
-3. Apply Softmax
+## 3. Apply Softmax
 
 We apply Softmax to:
 
-"[1, 0, 1]"
+`[1, 0, 1]`
 
 Formula:
 
-"Softmax(x) = exp(x) / Sum of all exp(x) values"
+`Softmax(x) = exp(x) / Sum of all exp(x) values`
 
-The approximate exponential values are:
+Approximate exponential values:
 
-Score| Exponential
-1| 2.7183
-0| 1.0000
-1| 2.7183
+| Score | Exponential |
+|---|---:|
+| 1 | 2.7183 |
+| 0 | 1.0000 |
+| 1 | 2.7183 |
 
 Total:
 
-"2.7183 + 1 + 2.7183 = 6.4366"
+`2.7183 + 1 + 2.7183 = 6.4366`
 
 Now calculate the attention weights.
 
-Time Step 1
+### Time Step 1
 
-"2.7183 / 6.4366 = 0.4223"
+`2.7183 / 6.4366 = 0.4223`
 
-Time Step 2
+### Time Step 2
 
-"1 / 6.4366 = 0.1554"
+`1 / 6.4366 = 0.1554`
 
-Time Step 3
+### Time Step 3
 
-"2.7183 / 6.4366 = 0.4223"
+`2.7183 / 6.4366 = 0.4223`
 
 Final attention weights:
 
-"[0.4223, 0.1554, 0.4223]"
+`[0.4223, 0.1554, 0.4223]`
 
 ---
 
-4. Calculate Context Vector
+## 4. Calculate Context Vector
 
 Now we use the attention weights to combine the encoder's values.
 
 Formula:
 
-"Context = (Weight 1 × Value 1) + (Weight 2 × Value 2) + (Weight 3 × Value 3)"
+`Context = (Weight 1 × Value 1) + (Weight 2 × Value 2) + (Weight 3 × Value 3)`
 
 Our values:
 
+```text
 Value 1 = [1, 0]
 Value 2 = [0, 1]
 Value 3 = [1, 1]
+```
 
 Our attention weights:
 
+```text
 Weight 1 = 0.4223
 Weight 2 = 0.1554
 Weight 3 = 0.4223
+```
 
-Calculate First Context Value
+### Calculate First Context Value
 
-"(0.4223 × 1) + (0.1554 × 0) + (0.4223 × 1)"
+`(0.4223 × 1) + (0.1554 × 0) + (0.4223 × 1)`
 
-"= 0.8446"
+`= 0.8446`
 
-Calculate Second Context Value
+### Calculate Second Context Value
 
-"(0.4223 × 0) + (0.1554 × 1) + (0.4223 × 1)"
+`(0.4223 × 0) + (0.1554 × 1) + (0.4223 × 1)`
 
-"= 0.5777"
+`= 0.5777`
 
 Final context vector:
 
-"[0.8446, 0.5777]"
+`[0.8446, 0.5777]`
 
 This is the weighted combination of all three encoder values.
 
 ---
 
-5. Understanding the Complete Numerical Result
+## 5. Understanding the Complete Numerical Result
 
-Time Step| Encoder Value| Attention Weight
-T1| [1, 0]| 0.4223
-T2| [0, 1]| 0.1554
-T3| [1, 1]| 0.4223
+| Time Step | Encoder Value | Attention Weight |
+|---|---|---:|
+| T1 | [1, 0] | 0.4223 |
+| T2 | [0, 1] | 0.1554 |
+| T3 | [1, 1] | 0.4223 |
 
 Final context:
 
-"[0.8446, 0.5777]"
+`[0.8446, 0.5777]`
 
 Important:
 
 - Attention scores measure relevance.
 - Softmax converts scores into attention weights.
 - Attention weights determine how much each encoder value contributes.
-- The context vector combines the encoder values.
+- Context vector combines the encoder values.
 
 ---
 
-6. How Attention Works Inside Seq2Seq
+## 6. How Attention Works Inside Seq2Seq
 
 In Seq2Seq with attention:
 
 1. Encoder processes the complete input sequence.
 2. Encoder produces hidden-state outputs for every time step.
 3. Decoder produces its current hidden state.
-4. The decoder hidden state is used as the query.
+4. Decoder hidden state is used as the query.
 5. Encoder outputs provide keys and values.
 6. Attention calculates scores.
 7. Softmax converts scores into attention weights.
@@ -340,8 +354,9 @@ In Seq2Seq with attention:
 9. Context is combined with decoder information.
 10. Output layer generates the prediction.
 
-Complete Architecture
+### Complete Architecture
 
+```text
 Input Sequence
       ↓
     Encoder
@@ -365,12 +380,13 @@ Combine with Decoder Output
 Output Layer
       ↓
 Prediction
+```
 
 ---
 
-Attention — Backpropagation
+# Attention — Backpropagation
 
-1. What Happens During Training?
+## 1. What Happens During Training?
 
 The model generates an output using attention.
 
@@ -378,7 +394,7 @@ The prediction is compared with the actual output.
 
 Loss is calculated.
 
-2. Backpropagation
+## 2. Backpropagation
 
 Gradients travel backward through:
 
@@ -391,7 +407,7 @@ Gradients travel backward through:
 
 The model learns to improve its parameters.
 
-3. Which Parameters Are Updated?
+## 3. Which Parameters Are Updated?
 
 For a learned attention architecture, the optimizer can update:
 
@@ -403,33 +419,33 @@ For a learned attention architecture, the optimizer can update:
 
 Important:
 
-In basic dot-product attention, the score calculation itself does not require separate trainable attention weights. The encoder and decoder still learn through backpropagation.
+Basic dot-product attention does not require separate trainable attention weights for its score calculation. The encoder and decoder still learn through backpropagation.
 
 ---
 
-Attention — Different Types
+# Attention — Different Types
 
-1. Dot-Product Attention
+## 1. Dot-Product Attention
 
 Compares query and key using multiplication and addition.
 
-"Score = Query × Key"
+`Score = Query × Key`
 
 This is the method we used in our numerical example.
 
-2. Scaled Dot-Product Attention
+## 2. Scaled Dot-Product Attention
 
 Divides the dot-product score by the square root of the key dimension.
 
 Formula:
 
-"Score = (Q × K transpose) / √d"
+`Score = (Q × K transpose) / √d`
 
 This helps control the size of scores when dimensions become large.
 
 It is widely used in Transformers.
 
-3. Additive Attention
+## 3. Additive Attention
 
 Uses a small neural network to calculate the attention score.
 
@@ -439,13 +455,13 @@ Also known as Bahdanau attention.
 
 ---
 
-Attention — PyTorch Implementation
+# Attention — PyTorch Implementation
 
-1. Input Shape
+## 1. Input Shape
 
 Our input shape:
 
-"[5, 3, 1]"
+`[5, 3, 1]`
 
 - 5 = sequences.
 - 3 = input time steps.
@@ -453,27 +469,27 @@ Our input shape:
 
 Target shape:
 
-"[5, 3, 1]"
+`[5, 3, 1]`
 
 - 5 = target sequences.
 - 3 = output time steps.
 - 1 = output feature per time step.
 
-2. Encoder
+## 2. Encoder
 
 We use GRU.
 
-"nn.GRU(input_size=1, hidden_size=3, batch_first=True)"
+`nn.GRU(input_size=1, hidden_size=3, batch_first=True)`
 
 The encoder produces:
 
-"encoder_output.shape = [5, 3, 3]"
+`encoder_output.shape = [5, 3, 3]`
 
-"encoder_hidden.shape = [1, 5, 3]"
+`encoder_hidden.shape = [1, 5, 3]`
 
-The important difference from basic Seq2Seq is that attention uses all three encoder time-step outputs.
+Attention uses all three encoder time-step outputs.
 
-3. Query, Key and Value
+## 3. Query, Key and Value
 
 For our implementation:
 
@@ -481,27 +497,27 @@ For our implementation:
 - Key = encoder outputs.
 - Value = encoder outputs.
 
-The attention mechanism compares the decoder output with every encoder output.
+The attention mechanism compares the decoder query with every encoder output.
 
-4. Attention Scores
+## 4. Attention Scores
 
 We calculate dot products between the decoder query and encoder keys.
 
 For every decoder time step, we get three attention scores.
 
-5. Softmax
+## 5. Softmax
 
 We apply Softmax across the three encoder time steps.
 
 This produces three attention weights.
 
-6. Context Vector
+## 6. Context Vector
 
 We multiply the attention weights with the encoder values.
 
 The result is one context vector for each decoder time step.
 
-7. Output Layer
+## 7. Output Layer
 
 We combine:
 
@@ -510,32 +526,17 @@ We combine:
 
 Combined size:
 
-"3 + 3 = 6"
+`3 + 3 = 6`
 
 Therefore, we use:
 
-"nn.Linear(6, 1)"
+`nn.Linear(6, 1)`
 
 The output layer generates one prediction at each decoder time step.
 
----
+## 8. Complete PyTorch Code
 
-8. Complete PyTorch Code
-
-This complete example includes:
-
-- Training dataset.
-- GRU encoder.
-- GRU decoder.
-- Dot-product attention.
-- Attention scores.
-- Softmax weights.
-- Context vector.
-- Output layer.
-- Teacher forcing.
-- Training loop.
-- Inference without teacher forcing.
-
+```python
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -790,62 +791,64 @@ with torch.no_grad():
 
     print("\nGenerated Output Without Teacher Forcing:")
     print(generated_output)
+```
 
 ---
 
-Important Differences — Seq2Seq vs Attention
+# Important Differences — Seq2Seq vs Attention
 
-Feature| Basic Seq2Seq| Seq2Seq with Attention
-Encoder| Yes| Yes
-Decoder| Yes| Yes
-Encoder final hidden state| Used| Used to initialize decoder
-All encoder outputs| Not directly used by decoder| Used by attention
-Attention scores| No| Yes
-Attention weights| No| Yes
-Context vector| Basic encoder representation| Recalculated using attention
-Output generation| Decoder| Decoder with attention context
+| Feature | Basic Seq2Seq | Seq2Seq with Attention |
+|---|---|---|
+| Encoder | Yes | Yes |
+| Decoder | Yes | Yes |
+| Encoder final hidden state | Used | Used to initialize decoder |
+| All encoder outputs | Not directly used by decoder | Used by attention |
+| Attention scores | No | Yes |
+| Attention weights | No | Yes |
+| Context vector | Final encoder representation | Recalculated using attention |
+| Output generation | Decoder | Decoder with attention context |
 
 ---
 
-Important Attention Concepts
+# Important Attention Concepts
 
-1. Query
+## 1. Query
 
 Represents what the decoder is currently looking for.
 
-2. Key
+## 2. Key
 
 Represents information available from each encoder time step.
 
-3. Value
+## 3. Value
 
 Contains the information combined using attention weights.
 
-4. Attention Score
+## 4. Attention Score
 
 Measures how relevant each key is to the query.
 
-5. Softmax
+## 5. Softmax
 
 Converts attention scores into weights.
 
-6. Attention Weights
+## 6. Attention Weights
 
 Determine how much each encoder value contributes to the context vector.
 
-7. Context Vector
+## 7. Context Vector
 
 The weighted combination of encoder values.
 
-8. Self-Attention
+## 8. Self-Attention
 
 A mechanism where a sequence's elements calculate attention with other elements of the same sequence.
 
-9. Multi-Head Attention
+## 9. Multi-Head Attention
 
 Uses multiple attention heads to learn different relationships between sequence elements.
 
-10. Attention Applications
+## 10. Attention Applications
 
 - Language translation.
 - Text summarization.
@@ -856,6 +859,6 @@ Uses multiple attention heads to learn different relationships between sequence 
 
 ---
 
-Attention Complete Cycle:
+**Attention Complete Cycle:**
 
-"Query + Keys → Attention Scores → Softmax → Attention Weights → Weighted Values → Context Vector → Decoder Output → Prediction → Loss → Backpropagation → Optimizer"
+`Query + Keys → Attention Scores → Softmax → Attention Weights → Weighted Values → Context Vector → Decoder Output → Prediction → Loss → Backpropagation → Optimizer`
