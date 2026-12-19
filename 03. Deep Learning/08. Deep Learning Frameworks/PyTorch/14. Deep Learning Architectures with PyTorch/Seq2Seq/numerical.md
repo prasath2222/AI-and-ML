@@ -10,13 +10,13 @@ Example:
 
 Input Sequence:
 [2, 4, 6]
-       ↓
-     Seq2Seq
-       ↓
+      ↓
+    Seq2Seq
+      ↓
 Output Sequence:
 [4, 6, 8]
 
-Unlike RNN, LSTM and GRU examples where we predicted one final value, Seq2Seq generates an entire output sequence.
+Unlike RNN, LSTM and GRU examples where we predict one final value, Seq2Seq generates an entire output sequence.
 
 Applications
 
@@ -54,6 +54,8 @@ Decoder
 The decoder receives information from the encoder.
 
 Its job is to generate the output sequence.
+
+Example:
 
 Encoder Information
        ↓
@@ -346,7 +348,7 @@ We use:
 
 "nn.GRU(input_size=1, hidden_size=3, batch_first=True)"
 
-The encoder receives the input sequence and returns:
+The encoder returns:
 
 - "encoder_output" = hidden-state results from all input time steps.
 - "encoder_hidden" = final hidden-state results for all input sequences.
@@ -392,21 +394,7 @@ During inference, we do not have actual target values. Therefore, we use the dec
 
 6. Complete PyTorch Code
 
-The following is the complete implementation in one code block, including:
-
-- Imports.
-- Training dataset.
-- Encoder.
-- Decoder.
-- Output layer.
-- Forward propagation.
-- Teacher forcing.
-- Loss calculation.
-- Backpropagation.
-- Optimizer.
-- Training loop.
-- Final prediction.
-- Inference without teacher forcing.
+The following is the complete implementation in one code block.
 
 import torch
 import torch.nn as nn
