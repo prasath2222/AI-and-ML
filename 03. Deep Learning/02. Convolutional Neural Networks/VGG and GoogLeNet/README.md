@@ -1,2 +1,0 @@
-﻿# VGG and GoogLeNet
-

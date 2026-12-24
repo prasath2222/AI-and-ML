@@ -1,2 +1,0 @@
-﻿# LeNet and AlexNet
-

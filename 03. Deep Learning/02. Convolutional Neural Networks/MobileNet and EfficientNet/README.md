@@ -1,2 +1,0 @@
-﻿# MobileNet and EfficientNet
-

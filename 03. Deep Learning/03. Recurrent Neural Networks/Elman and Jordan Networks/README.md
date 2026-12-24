@@ -1,2 +1,0 @@
-﻿# Elman and Jordan Networks
-

@@ -1,2 +1,0 @@
-﻿# Loss Functions and Optimizers
-

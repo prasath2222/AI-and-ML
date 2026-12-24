@@ -1,2 +1,0 @@
-﻿# Forward Propagation and Backpropagation
-

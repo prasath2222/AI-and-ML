@@ -1,2 +1,0 @@
-﻿# Bidirectional and Deep RNN
-

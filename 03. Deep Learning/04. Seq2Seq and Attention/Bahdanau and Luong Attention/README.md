@@ -1,2 +1,0 @@
-﻿# Bahdanau and Luong Attention
-
